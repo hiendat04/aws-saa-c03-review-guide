@@ -1,0 +1,1558 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=1.8cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{array,tabularx,booktabs,longtable}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=awsblue,urlcolor=awsblue]{hyperref}
+
+% ---------------- Colors ----------------
+\definecolor{awsorange}{HTML}{FF9900}
+\definecolor{awsdark}{HTML}{232F3E}
+\definecolor{awsblue}{HTML}{0B5CAD}
+\definecolor{tipgreen}{HTML}{1D7A3A}
+\definecolor{trapred}{HTML}{B3261E}
+\definecolor{conceptpurple}{HTML}{5B3A9E}
+\definecolor{rowgray}{HTML}{F3F4F6}
+
+% ---------------- Headings ----------------
+\titleformat{\section}{\Large\bfseries\color{awsdark}}{\colorbox{awsorange}{\color{white}\thesection}}{0.6em}{}[{\color{awsorange}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{awsblue}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{awsdark}}{}{0em}{$\blacktriangleright$\ }
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+
+% ---------------- Header / footer ----------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{awsdark}\textbf{AWS SAA-C03} Review Guide}
+\fancyhead[R]{\small\color{awsdark}\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% ---------------- Lists ----------------
+\setlist{nosep,leftmargin=1.3em}
+\setlist[itemize,1]{label=\textcolor{awsorange}{\textbullet}}
+\setlist[itemize,2]{label=\textcolor{awsblue}{--}}
+
+% ---------------- Boxes ----------------
+\tcbset{boxsep=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,arc=2pt,breakable,fonttitle=\bfseries\small}
+\newtcolorbox{examtip}[1][]{colback=tipgreen!5,colframe=tipgreen,title={Exam tip #1}}
+\newtcolorbox{trap}[1][]{colback=trapred!5,colframe=trapred,title={Trap / common mistake #1}}
+\newtcolorbox{concept}[1][]{colback=conceptpurple!5,colframe=conceptpurple,title={Core concept #1}}
+\newtcolorbox{qpattern}[1][]{colback=awsorange!7,colframe=awsorange!85!black,title={Typical exam questions #1}}
+
+% ---------------- Shortcuts ----------------
+\newcommand{\ra}{$\rightarrow$\ }
+\newcommand{\svc}[1]{\textbf{\color{awsblue}#1}}
+\newcommand{\key}[1]{\textbf{#1}}
+\newcommand{\imp}{\textcolor{trapred}{\textbf{[!]}}\ }
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% A Q-pattern line: "If you see ... -> answer"
+\newcommand{\qa}[2]{\item \emph{#1} \ra \textbf{#2}}
+
+\begin{document}
+
+% =====================================================================
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\color{awsorange}\rule{\linewidth}{3pt}}\\[0.8cm]
+{\Huge\bfseries\color{awsdark} AWS Certified Solutions Architect\\[0.25cm] Associate (SAA-C03)}\\[0.6cm]
+{\LARGE\color{awsblue} Detailed Review Guide}\\[0.3cm]
+{\large Core concepts, decision tables, and exam question patterns}\\[0.8cm]
+{\color{awsorange}\rule{\linewidth}{3pt}}\\[1.5cm]
+
+\begin{minipage}{0.82\linewidth}
+\begin{tcolorbox}[colback=awsdark!3,colframe=awsdark,title=How to use this guide]
+\small
+\begin{itemize}
+  \item Written as a \textbf{final review after Adrian Cantril's course}: it assumes you have
+        seen everything once and now need to \emph{connect services to scenarios}.
+  \item Sections are ordered by \textbf{exam weight}: IAM, S3, EC2, VPC, databases and
+        decoupling come first and get the most detail.
+  \item Each major service has four parts: \textbf{core concepts}, \textbf{decision tables},
+        \textcolor{tipgreen}{\textbf{exam tips}}, \textcolor{trapred}{\textbf{traps}}, and
+        \textcolor{awsorange!85!black}{\textbf{typical questions}} written as
+        \emph{``if you see X \ra answer Y''}.
+  \item Section~\ref{sec:scenarios} is a one-stop \textbf{scenario \ra service map} and
+        Section~\ref{sec:numbers} lists \textbf{numbers worth memorizing}. Read both the
+        night before the exam.
+  \item Less important services are covered in one or two lines on purpose: on the exam
+        you usually only need to recognize what they do.
+\end{itemize}
+\end{tcolorbox}
+\end{minipage}
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{The Exam and How to Read Questions}
+% =====================================================================
+
+\subsection{Format}
+\begin{itemize}
+  \item 65 questions (50 scored + 15 unscored, you cannot tell which), 130 minutes,
+        pass mark \textbf{720/1000} (scaled). Multiple choice (1 correct) and multiple response
+        (2+ correct, the question tells you how many).
+  \item No penalty for guessing \ra \textbf{never leave a question blank}.
+  \item Domains: \textbf{Secure architectures 30\%}, \textbf{Resilient architectures 26\%},
+        \textbf{High-performing architectures 24\%}, \textbf{Cost-optimized architectures 20\%}.
+\end{itemize}
+
+\subsection{The keyword decoder}
+Most questions have 2 answers that \emph{work} and 1 that \emph{best matches the qualifier}.
+The qualifier is the whole question.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}P{5.2cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Phrase in the question}} & \textcolor{white}{\textbf{What it pushes you toward}}\\
+\midrule
+``Least operational overhead'' / ``fully managed'' / ``minimal management'' & Serverless and managed services: Lambda, Fargate, DynamoDB, Aurora Serverless, S3, Athena, EventBridge, managed AWS feature over self-built scripts or EC2.\\
+\rowcolor{rowgray}``Most cost-effective'' / ``lowest cost'' & Spot (if interruptible), Savings Plans/RIs (if steady), S3 lifecycle to cheaper classes, Gateway endpoints (free) instead of NAT, right-sizing, serverless for spiky loads.\\
+``Highly available'' & Multi-AZ (RDS Multi-AZ, ASG across AZs, ALB, NAT GW per AZ).\\
+\rowcolor{rowgray}``Fault tolerant'' & Survives failure with \emph{no} degradation: over-provision across AZs (e.g.\ enough instances in each AZ that losing one AZ still meets capacity).\\
+``Disaster recovery'' / ``another Region'' & Cross-Region replication, Aurora Global Database, DynamoDB Global Tables, AWS Backup cross-Region copy, Route~53 failover.\\
+\rowcolor{rowgray}``Decouple'' / ``spiky traffic'' / ``must not lose orders'' & SQS between tiers (plus ASG scaling on queue depth).\\
+``Real-time'' streaming / ``replay'' / ``ordering per key'' & Kinesis Data Streams. ``Near real-time load into S3/Redshift'' \ra Data Firehose.\\
+\rowcolor{rowgray}``Millisecond / single-digit ms at any scale'', key-value & DynamoDB. ``Microsecond'' \ra DAX (DynamoDB) or ElastiCache.\\
+``Relational'', ``joins'', ``SQL'', ``ACID'' & RDS / Aurora.\\
+\rowcolor{rowgray}``Static IP'', ``TCP/UDP'', ``non-HTTP'', ``gaming/VoIP'' & NLB (static IP per AZ) or Global Accelerator (global anycast IPs).\\
+``Private'', ``without traversing the internet'' & VPC endpoints (Gateway for S3/DynamoDB, Interface/PrivateLink for others), Direct Connect, private subnets.\\
+\rowcolor{rowgray}``Audit who did what'' & CloudTrail. ``Configuration history / compliance'' \ra Config. ``Performance metrics'' \ra CloudWatch.\\
+``Encrypt and \emph{we} manage the keys / FIPS 140-2 Level 3 / single tenant'' & CloudHSM (or KMS with customer managed keys if just ``control rotation and policy'').\\
+\rowcolor{rowgray}``Rotate database credentials automatically'' & Secrets Manager.\\
+``Without changing application code'' & Look for drop-in features: RDS Proxy, Multi-AZ, read replicas (need code for reader endpoint, careful), ElastiCache needs code changes, Storage Gateway, DataSync.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{examtip}
+Eliminate answers first. Typical giveaways for a \emph{wrong} answer: writing custom scripts on EC2
+when a managed feature exists; using a service in a Region/AZ way it cannot work
+(e.g.\ ``attach an EBS volume to an instance in another AZ''); mixing incompatible features
+(``SQS FIFO with SNS standard topic fan-out for strict ordering''); anything that requires
+the root user for routine tasks.
+\end{examtip}
+
+% =====================================================================
+\section{Global Infrastructure \& Foundations}
+% =====================================================================
+\begin{itemize}
+  \item \key{Region}: geographic area, fully independent. Choose by: \textbf{compliance/data
+        residency} first, then latency to users, service availability, price.
+  \item \key{Availability Zone (AZ)}: one or more data centers with independent power and
+        networking. Regions have 3+ AZs. \textbf{HA = spread across AZs}.
+  \item \key{Edge locations / PoPs}: CloudFront, Route~53, Global Accelerator, WAF/Shield at the edge.
+  \item \key{Local Zones} (compute close to a metro area), \key{Wavelength} (inside 5G
+        carrier networks), \key{Outposts} (AWS racks in your data center, for low latency to
+        on-prem systems or data that must stay on-prem).
+  \item \key{Resilience scope} (Cantril's favourite): \emph{global} (IAM, Route~53, CloudFront),
+        \emph{regional} (S3, DynamoDB, Lambda, SQS, VPC), \emph{AZ} (EC2 instance, EBS volume,
+        subnet, NAT Gateway, EFS mount target).
+\end{itemize}
+
+\begin{concept}[-- Shared Responsibility Model]
+AWS = security \emph{of} the cloud (hardware, facilities, hypervisor, managed-service
+software). You = security \emph{in} the cloud (data, IAM, OS patching on EC2, security
+groups, encryption choices). The more managed the service, the less you own:
+EC2 (you patch the OS) \ra RDS (AWS patches the OS/DB engine; you manage users, SGs,
+encryption settings, backups config) \ra Lambda/S3/DynamoDB (you manage code, data, IAM).
+\end{concept}
+
+\textbf{Well-Architected pillars} (6): Operational Excellence, Security, Reliability,
+Performance Efficiency, Cost Optimization, Sustainability.
+
+% =====================================================================
+\section{IAM, Organizations \& Identity}\label{sec:iam}
+% =====================================================================
+
+\subsection{Core building blocks}
+\begin{itemize}
+  \item \key{Root user}: full access, cannot be restricted by IAM policies (only by SCPs in a
+        member account). Enable MFA, delete access keys, use only for root-only tasks
+        (e.g.\ change support plan, close account, restore IAM permissions).
+  \item \key{IAM users}: long-term credentials (password + access keys). \key{Groups}: hold
+        users only (no nesting, groups cannot be principals).
+  \item \key{IAM roles}: assumed via \svc{STS} \ra \textbf{temporary credentials}. Use roles
+        for: EC2 (instance profile), Lambda (execution role), cross-account access,
+        federation. \imp Never store access keys on EC2 or in code.
+  \item \key{Policies}: JSON with \texttt{Effect}, \texttt{Action}, \texttt{Resource},
+        \texttt{Condition}, (\texttt{Principal} only in resource policies).
+\end{itemize}
+
+\subsection{Policy evaluation logic (must know)}
+\begin{concept}[-- Deny wins]
+\textbf{Explicit DENY} anywhere \ra denied.\quad Otherwise an \textbf{explicit ALLOW} is needed.\quad
+Otherwise \ra \textbf{implicit deny}.
+
+\smallskip
+Order of checks: SCPs (Organizations) \ra resource-based policies \ra permission boundaries
+\ra session policies \ra identity-based policies. Effective permissions in one account =
+the \emph{intersection} of SCP, permission boundary and identity policy (resource policies can
+also grant).
+\end{concept}
+
+\begin{itemize}
+  \item \key{Identity-based policy}: attached to user/group/role. \key{Resource-based policy}:
+        attached to the resource (S3 bucket policy, SQS queue policy, KMS key policy, Lambda
+        resource policy, SNS topic policy) and names a \texttt{Principal}.
+  \item \key{Cross-account}: either (a) role in account B that A assumes, or (b) a resource
+        policy in B that allows A's principal. Resource policies let the caller keep its
+        own permissions (no role switch).
+  \item \key{Permission boundary}: sets the \emph{maximum} permissions an identity can have
+        (does not grant). Used to safely delegate ``developers can create roles, but not
+        more powerful than X''.
+  \item \key{Useful conditions}: \texttt{aws:SourceIp}, \texttt{aws:RequestedRegion},
+        \texttt{aws:PrincipalOrgID} (allow everyone in my Organization), \texttt{aws:MultiFactorAuthPresent},
+        \texttt{aws:SecureTransport} (deny non-HTTPS to S3), \texttt{aws:SourceVpce} / \texttt{aws:SourceVpc}.
+  \item \key{IAM Access Analyzer}: finds resources shared outside your account/org;
+        validates policies; can generate least-privilege policies from CloudTrail activity.
+  \item \key{Credential report} (account-level, all users) vs \key{Access Advisor} (last
+        service access per identity \ra remove unused permissions).
+\end{itemize}
+
+\subsection{AWS Organizations \& multi-account}
+\begin{itemize}
+  \item Management account + member accounts arranged in \key{OUs}. Consolidated billing
+        (volume discounts, RI/Savings Plan sharing).
+  \item \key{SCPs} (Service Control Policies): guardrails on member accounts.
+        \textbf{SCPs never grant permissions}, they only limit. They \textbf{do} restrict the
+        root user of member accounts. They \textbf{do not} affect the management account.
+        Typical use: deny leaving the org, deny use of non-approved Regions, deny disabling
+        CloudTrail.
+  \item \key{Tag policies}, \key{backup policies}, \key{AI opt-out policies}.
+  \item \key{AWS Control Tower}: sets up a governed multi-account \emph{landing zone}
+        automatically (Organizations + SCP/Config guardrails + IAM Identity Center + log
+        archive and audit accounts). ``Set up and govern many accounts with best practices
+        quickly'' \ra Control Tower.
+  \item \key{AWS RAM} (Resource Access Manager): share resources across accounts:
+        \textbf{VPC subnets} (VPC sharing), Transit Gateway, Route~53 Resolver rules, License Manager
+        configs, Aurora DB clusters, etc.
+\end{itemize}
+
+\subsection{Federation \& identity services}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{4.0cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Need}} & \textcolor{white}{\textbf{Service}}\\
+\midrule
+Workforce SSO into many AWS accounts + business apps & \svc{IAM Identity Center} (successor to AWS SSO). Can use its own directory, AD, or an external IdP (Okta, Entra ID) via SAML 2.0/SCIM.\\
+\rowcolor{rowgray}Corporate SAML IdP \ra AWS console/API & SAML 2.0 federation \ra \texttt{AssumeRoleWithSAML}.\\
+\textbf{End users} of your web/mobile app sign up / sign in & \svc{Cognito User Pools} (user directory, returns JWTs, social login, MFA; integrates with ALB and API Gateway).\\
+\rowcolor{rowgray}App users need \textbf{temporary AWS credentials} (e.g.\ upload directly to S3) & \svc{Cognito Identity Pools} (federated identities \ra STS creds, guest access supported).\\
+Microsoft AD features in AWS & \svc{AWS Managed Microsoft AD} (real AD, trusts with on-prem AD).\\
+\rowcolor{rowgray}Use existing on-prem AD without syncing & \svc{AD Connector} (proxy, nothing cached in AWS).\\
+Small, cheap, standalone AD-compatible directory & \svc{Simple AD} (Samba, no trusts).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}
+\begin{itemize}
+  \item Cognito \textbf{User} Pool = authentication (who you are). Cognito \textbf{Identity}
+        Pool = authorization to AWS resources (AWS credentials). Questions often need both.
+  \item An SCP that allows \texttt{s3:*} does not give anyone S3 access; IAM still has to allow it.
+  \item Groups cannot be referenced as a \texttt{Principal} in a resource policy.
+\end{itemize}
+\end{trap}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Application on EC2 needs to read S3}{IAM role via instance profile (not access keys)}
+  \qa{Restrict all accounts to us-east-1 and eu-west-1 only}{SCP with Deny + \texttt{aws:RequestedRegion} condition}
+  \qa{Allow only principals from our organization to access a bucket}{Bucket policy with \texttt{aws:PrincipalOrgID}}
+  \qa{Developers may create IAM roles but must not escalate privileges}{Permission boundaries}
+  \qa{Find which S3 buckets/KMS keys are shared with external accounts}{IAM Access Analyzer}
+  \qa{Mobile app users upload photos straight to their own S3 prefix}{Cognito Identity Pool + IAM policy with \texttt{\$\{cognito-identity.amazonaws.com:sub\}} variable}
+  \qa{Quickly create many governed accounts}{AWS Control Tower}
+\end{itemize}
+\end{qpattern}
+% =====================================================================
+\section{Amazon S3 (Highest Priority)}\label{sec:s3}
+% =====================================================================
+
+\subsection{Fundamentals}
+\begin{itemize}
+  \item \textbf{Object storage}, regional service, bucket names globally unique. Flat
+        namespace: ``folders'' are just key \emph{prefixes}.
+  \item Object max \textbf{5 TB}. Single PUT max \textbf{5 GB}; use \textbf{multipart upload}
+        (recommended $>$100 MB, required $>$5 GB; parallel, retry individual parts).
+  \item Durability \textbf{11 nines} for all classes; availability varies by class.
+  \item \textbf{Strong read-after-write consistency} for PUTs, overwrites and DELETEs (no
+        eventual-consistency caveats any more).
+  \item New buckets: \textbf{Block Public Access ON}, \textbf{ACLs disabled} (Object Ownership =
+        Bucket owner enforced), \textbf{SSE-S3 encryption by default}.
+\end{itemize}
+
+\subsection{Storage classes (memorize this table)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}P{1.0cm}P{1.5cm}P{2.6cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Class}} & \textcolor{white}{\textbf{AZs}} & \textcolor{white}{\textbf{Min days}} & \textcolor{white}{\textbf{Retrieval}} & \textcolor{white}{\textbf{Use it when}}\\
+\midrule
+S3 Standard & $\geq$3 & -- & ms, no fee & Frequently accessed, unknown pattern is still OK for short-lived data.\\
+\rowcolor{rowgray}S3 Intelligent-Tiering & $\geq$3 & -- & ms (archive tiers optional) & \textbf{Unknown or changing access patterns}. Small monitoring fee per object, \textbf{no retrieval fees}. Moves objects between tiers automatically.\\
+S3 Standard-IA & $\geq$3 & 30 & ms, per-GB fee & Infrequent but needs fast access (backups, DR copies). 128 KB min billable size.\\
+\rowcolor{rowgray}S3 One Zone-IA & 1 & 30 & ms, per-GB fee & Infrequent, \textbf{re-creatable} data (secondary backup copies, thumbnails). Lost if AZ is destroyed.\\
+S3 Express One Zone & 1 & -- & single-digit ms & Highest-performance, latency-sensitive workloads in one AZ (directory buckets, co-locate with compute).\\
+\rowcolor{rowgray}Glacier Instant Retrieval & $\geq$3 & 90 & \textbf{ms} & Archive accessed about once a quarter but needed \emph{immediately} (medical images, news archives).\\
+Glacier Flexible Retrieval & $\geq$3 & 90 & Expedited 1--5 min, Standard 3--5 h, Bulk 5--12 h (free) & Archives, retrieval in minutes to hours acceptable.\\
+\rowcolor{rowgray}Glacier Deep Archive & $\geq$3 & 180 & Standard 12 h, Bulk 48 h & Cheapest. Compliance retention 7--10 years, rarely if ever read.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{examtip}
+Read the access pattern \emph{and} the retrieval time. ``Accessed rarely, must be available within
+milliseconds'' \ra Glacier Instant Retrieval (or Standard-IA if accessed monthly).
+``Retrieved within 12 hours'' \ra Deep Archive. ``Within minutes, occasionally'' \ra Glacier
+Flexible with Expedited retrieval (buy \emph{provisioned capacity} if expedited must be guaranteed).
+``Access pattern unpredictable'' \ra Intelligent-Tiering, almost always.
+\end{examtip}
+
+\subsection{Lifecycle policies}
+\begin{itemize}
+  \item \textbf{Transition actions} (move to a cheaper class after N days) and
+        \textbf{expiration actions} (delete objects, old versions, incomplete multipart uploads).
+  \item Rules can be scoped by prefix or tags. Can act on \textbf{noncurrent versions}
+        (e.g.\ ``keep 3 old versions, delete noncurrent after 30 days'').
+  \item Minimum 30 days in Standard before a lifecycle transition to Standard-IA/One Zone-IA.
+  \item Transitions only go ``down'' the waterfall (Standard \ra IA \ra Glacier \ra Deep Archive).
+  \item \textbf{S3 Storage Class Analysis} recommends when to transition (Standard \ra Standard-IA).
+\end{itemize}
+
+\subsection{Versioning, MFA Delete, Object Lock}
+\begin{itemize}
+  \item \key{Versioning}: bucket-level, once enabled can only be \emph{suspended}. Deleting an
+        object adds a \textbf{delete marker}; delete a specific version to really delete it.
+        Protects against accidental overwrite/delete.
+  \item \key{MFA Delete}: requires MFA to permanently delete versions or change versioning
+        state. Enabled only by the \textbf{root user} via CLI/API.
+  \item \key{Object Lock} (WORM, requires versioning):
+    \begin{itemize}
+      \item \textbf{Compliance mode}: nobody (not even root) can delete or shorten retention.
+            Regulations (SEC 17a-4, FINRA).
+      \item \textbf{Governance mode}: users with \texttt{s3:BypassGovernanceRetention} can override.
+            ``Protect from most users but admins can still remove''.
+      \item \textbf{Legal hold}: on/off flag, no expiry, independent of retention period.
+    \end{itemize}
+  \item \key{Glacier Vault Lock}: WORM policy on a Glacier vault, immutable once locked.
+\end{itemize}
+
+\subsection{Security \& access control}
+\begin{itemize}
+  \item Access is granted if (IAM policy OR bucket policy allows) AND no explicit deny.
+        Cross-account needs the bucket policy (or a role in the bucket's account).
+  \item \key{Bucket policies} are the main tool: public read, enforce HTTPS
+        (\texttt{aws:SecureTransport=false} \ra Deny), enforce encryption headers,
+        restrict to a VPC endpoint (\texttt{aws:SourceVpce}), restrict to an org.
+  \item \key{Block Public Access} overrides any policy/ACL that would make data public
+        (account or bucket level).
+  \item \key{Pre-signed URLs}: temporary access to one object using the signer's permissions
+        (GET for download, PUT for upload). Max 7 days with IAM user credentials; shorter if
+        signed with role credentials (expires with the session).
+  \item \key{S3 Access Points}: per-application endpoints with their own policy (simplifies
+        huge bucket policies). Can be restricted to a VPC.
+        \key{Multi-Region Access Points}: one global endpoint routing to the nearest bucket.
+  \item \key{S3 Object Lambda}: transform data on GET (redact PII, resize image) without
+        storing copies.
+  \item \key{CORS}: needed when a browser app on one origin calls a bucket on another origin.
+\end{itemize}
+
+\subsection{Encryption}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{2.4cm}L P{4.6cm}@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Option}} & \textcolor{white}{\textbf{How it works}} & \textcolor{white}{\textbf{Pick it when}}\\
+\midrule
+SSE-S3 & AES-256, S3 owns and manages keys. Default for all new objects. & No key-management requirements.\\
+\rowcolor{rowgray}SSE-KMS & Keys in KMS (AWS managed \texttt{aws/s3} or customer managed). Every request \ra KMS API call, \textbf{logged in CloudTrail}. & Need audit trail of key usage, separation of duties, key policies, control rotation. Use \textbf{S3 Bucket Keys} to cut KMS calls/cost and avoid KMS throttling.\\
+DSSE-KMS & Two layers of KMS-based encryption. & Compliance requires dual-layer encryption.\\
+\rowcolor{rowgray}SSE-C & You send the key with each request (HTTPS only); AWS does not store it. & You must manage keys outside AWS but want S3 to do the encryption.\\
+Client-side & You encrypt before upload. & Data must be encrypted before it leaves your environment.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Encryption \emph{in transit}: HTTPS endpoints; enforce with bucket policy on \texttt{aws:SecureTransport}.
+
+\subsection{Replication}
+\begin{itemize}
+  \item \key{CRR} (cross-Region: DR, latency, compliance) and \key{SRR} (same-Region: log
+        aggregation, prod/test sync). Can be cross-account.
+  \item \textbf{Versioning must be enabled on source and destination}. Needs an IAM role.
+  \item Only \textbf{new} objects after enabling; existing objects \ra \key{S3 Batch Replication}.
+  \item No chaining (A\ra B\ra C does not replicate A's objects to C). Delete markers can
+        optionally be replicated; deletes of specific versions are never replicated
+        (protects against malicious deletes).
+  \item \key{Replication Time Control (RTC)}: SLA of 99.99\% of objects within 15 minutes.
+  \item Can change storage class and owner in the destination.
+\end{itemize}
+
+\subsection{Performance}
+\begin{itemize}
+  \item \textbf{3,500 PUT/COPY/POST/DELETE and 5,500 GET/HEAD requests per second per prefix}.
+        More throughput \ra spread keys over more prefixes.
+  \item Multipart upload (upload) and \textbf{byte-range fetches} (parallel download, or read
+        only a header).
+  \item \key{S3 Transfer Acceleration}: upload via the nearest CloudFront edge over the AWS
+        backbone. ``Users worldwide upload large files to one bucket'' \ra Transfer Acceleration.
+  \item SSE-KMS can hit KMS request quotas at high request rates \ra S3 Bucket Keys.
+  \item \key{S3 Select / Glacier Select}: SQL filter on one object server-side (retrieve less
+        data). For SQL across many objects use \svc{Athena}.
+\end{itemize}
+
+\subsection{Other features you will see}
+\begin{itemize}
+  \item \key{Event notifications}: on object created/removed/restored \ra SNS, SQS, Lambda, or
+        \textbf{EventBridge} (more filtering options, many targets, archive/replay).
+  \item \key{Static website hosting}: HTTP-only website endpoint; for HTTPS and custom domain
+        put \textbf{CloudFront} in front (with OAC). Route~53 alias \ra bucket requires bucket
+        name = domain name.
+  \item \key{Requester Pays}: the requester pays transfer and request costs (sharing large datasets).
+  \item \key{S3 Inventory} (list objects + encryption/replication status), \key{S3 Batch Operations}
+        (bulk copy, tag, restore, invoke Lambda over millions of objects), \key{Storage Lens}
+        (org-wide usage and activity analytics).
+  \item \key{Server access logs} (request records to another bucket) vs \key{CloudTrail data
+        events} (API-level audit of object access).
+\end{itemize}
+
+\begin{trap}
+\begin{itemize}
+  \item Replication is not retroactive. Versioning cannot be disabled, only suspended.
+  \item One Zone-IA is not ``durable against AZ loss''. Do not pick it for the only copy of important data.
+  \item Lifecycle to IA/Glacier for objects that are tiny or read often can \emph{increase} cost
+        (minimum size, minimum duration, retrieval fees).
+  \item Bucket policy \texttt{Principal: "*"} plus Block Public Access ON = still not public.
+\end{itemize}
+\end{trap}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Logs must be kept 7 years, rarely accessed, lowest cost}{Lifecycle to Glacier Deep Archive}
+  \qa{Prevent anyone (incl.\ admins) from deleting records for 5 years}{Object Lock, Compliance mode}
+  \qa{Protect against accidental deletion}{Versioning (+ MFA Delete)}
+  \qa{Users must download private files for a limited time}{Pre-signed URLs (or CloudFront signed URLs)}
+  \qa{Audit every use of the encryption key}{SSE-KMS (CloudTrail logs KMS calls)}
+  \qa{Copy all objects to another Region automatically, including existing ones}{CRR + S3 Batch Replication}
+  \qa{EC2 in private subnet must access S3 without NAT costs}{S3 Gateway VPC endpoint}
+  \qa{Trigger processing whenever a file is uploaded}{S3 event notification \ra Lambda (or SQS for buffering)}
+  \qa{Query CSV/Parquet data in S3 with SQL, no servers}{Athena}
+  \qa{Serve S3 content only through CloudFront}{Origin Access Control (OAC) + bucket policy}
+\end{itemize}
+\end{qpattern}
+
+% =====================================================================
+\section{Amazon EC2 \& EBS (Highest Priority)}\label{sec:ec2}
+% =====================================================================
+
+\subsection{Instance families}
+\textbf{M/T} general purpose (T = burstable with CPU credits), \textbf{C} compute optimized
+(batch, HPC, gaming servers, encoding), \textbf{R/X} memory optimized (in-memory DBs, caches,
+real-time big data), \textbf{I/D/H} storage optimized (high local IOPS: NoSQL, OLTP, data
+warehousing), \textbf{P/G/Inf/Trn} accelerated (GPU, ML inference/training). Graviton (\texttt{g}
+suffix) = better price/performance if the software supports ARM.
+
+\subsection{Purchasing options}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}P{2.0cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Option}} & \textcolor{white}{\textbf{Discount}} & \textcolor{white}{\textbf{When to choose}}\\
+\midrule
+On-Demand & -- & Short-term, unpredictable, cannot be interrupted, testing.\\
+\rowcolor{rowgray}Standard Reserved Instances & up to $\sim$72\% & Steady 24/7 workload, 1 or 3 years, fixed instance family/Region. Can sell on RI Marketplace.\\
+Convertible RIs & up to $\sim$66\% & Steady but you may need to change instance family/OS.\\
+\rowcolor{rowgray}Compute Savings Plans & up to $\sim$66\% & Commit \$/hour; applies across family, size, Region, OS \textbf{and to Fargate and Lambda}. Most flexible commitment.\\
+EC2 Instance Savings Plans & up to $\sim$72\% & Commit to an instance family in one Region (size/OS flexible).\\
+\rowcolor{rowgray}Spot Instances & up to $\sim$90\% & Fault-tolerant, stateless, flexible start/end: batch, CI, big data, image rendering, ASG extra capacity. \textbf{2-minute interruption notice}.\\
+Dedicated Hosts & -- & \textbf{Licensing per socket/core/VM (BYOL)}, compliance requiring a physical server you control placement on.\\
+\rowcolor{rowgray}Dedicated Instances & -- & Hardware not shared with other customers, but no host-level control.\\
+On-Demand Capacity Reservations & none by itself & Guarantee capacity in a specific AZ (e.g.\ for an event) with no term; combine with Savings Plans for the discount.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{examtip}
+Mixed answers are common: ``baseline with Reserved/Savings Plans, peaks with On-Demand or
+Spot''. \textbf{Spot Fleet / EC2 Fleet} with \emph{capacity-optimized} allocation lowers interruption
+risk; \emph{price-capacity-optimized} is the recommended default. Spot is never right for
+a database primary or anything that ``cannot be interrupted''.
+\end{examtip}
+
+\subsection{Placement groups}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{2.0cm}L L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Type}} & \textcolor{white}{\textbf{Behavior}} & \textcolor{white}{\textbf{Use}}\\
+\midrule
+Cluster & Same rack area, \textbf{single AZ}, lowest latency, highest throughput between instances. & HPC, tightly coupled jobs. Risk: AZ/rack failure hits all.\\
+\rowcolor{rowgray}Spread & Each instance on distinct hardware; \textbf{max 7 running instances per AZ} per group. & Small number of critical instances that must not fail together.\\
+Partition & Up to 7 partitions per AZ, each on separate racks; hundreds of instances; partition info visible to the app. & Hadoop, HDFS, Cassandra, Kafka (topology-aware distributed systems).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{EBS volumes}
+EBS = network block storage, \textbf{locked to one AZ}, replicated within that AZ. Move to another
+AZ/Region via \textbf{snapshot}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{2.2cm}P{2.0cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Type}} & \textcolor{white}{\textbf{Category}} & \textcolor{white}{\textbf{Key facts}}\\
+\midrule
+\textbf{gp3} & SSD, general & Baseline 3,000 IOPS + 125 MiB/s regardless of size; IOPS and throughput provisioned \textbf{independently of size} (classic exam max 16,000 IOPS / 1,000 MiB/s). Cheaper than gp2. Default choice.\\
+\rowcolor{rowgray}gp2 & SSD, general & 3 IOPS per GB (burst to 3,000 for small volumes), IOPS tied to size. ``Need more IOPS without more storage'' \ra migrate to gp3.\\
+\textbf{io2 Block Express / io1} & SSD, provisioned IOPS & Sustained high IOPS, sub-ms latency, critical DBs. io2 BE: up to 256,000 IOPS, 64 TiB. \textbf{Multi-Attach} (io1/io2) to up to 16 Nitro instances in the same AZ (needs a cluster-aware filesystem).\\
+\rowcolor{rowgray}st1 & HDD, throughput & Big sequential reads: big data, log processing, data warehouses. \textbf{Cannot be boot volume}.\\
+sc1 & HDD, cold & Cheapest, infrequently accessed sequential data. \textbf{Cannot be boot volume}.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item \key{Instance store}: physically attached, \textbf{highest IOPS}, \textbf{ephemeral}: data
+        lost on stop, hibernate, terminate or host failure (survives reboot). Use for cache,
+        buffers, scratch, or replicated data.
+  \item \key{Snapshots}: incremental, stored in S3 (regional), can be copied cross-Region/account.
+        \textbf{Fast Snapshot Restore} (no first-read latency), \textbf{Snapshot Archive}
+        (much cheaper, 24--72 h restore), \textbf{Recycle Bin} (recover deleted snapshots/AMIs),
+        \textbf{Data Lifecycle Manager} or \textbf{AWS Backup} to automate.
+  \item \key{Encryption} (KMS): encrypts data at rest, in transit to the instance, snapshots and
+        volumes created from them; negligible performance impact. Can turn on
+        \emph{encryption by default} per Region.
+        \textbf{Encrypting an existing unencrypted volume}: snapshot \ra copy snapshot with
+        encryption \ra create volume \ra swap.
+  \item Root volume \texttt{DeleteOnTermination = true} by default; additional volumes \texttt{false}.
+\end{itemize}
+
+\subsection{Other EC2 must-knows}
+\begin{itemize}
+  \item \key{AMIs} are regional: copy to another Region to launch there. Share with other
+        accounts (if encrypted with a customer managed key, share the KMS key too).
+        \key{Golden AMI} = faster boot than long user data scripts; \key{EC2 Image Builder} automates it.
+  \item \key{User data}: script at first boot (runs as root). \key{Instance metadata}
+        (\texttt{169.254.169.254}): use \textbf{IMDSv2} (session token) to block SSRF attacks.
+  \item \key{Hibernate}: RAM saved to the (encrypted) root EBS volume \ra fast resume with
+        in-memory state preserved (long app init times).
+  \item \key{Elastic IP}: static public IPv4 you can remap (charged; all public IPv4 is charged now).
+        \key{ENI}: virtual NIC, keeps private IP/MAC; can be moved between instances in the same AZ (failover trick).
+  \item \key{Status checks}: system check failure \ra CloudWatch alarm with \textbf{EC2 recover}
+        action (same instance ID, private IP, EIP, metadata). Instance check failure \ra reboot.
+  \item \key{Enhanced networking} (ENA) for higher bandwidth; \key{EFA} for HPC/MPI (OS bypass).
+  \item Default CloudWatch metrics: CPU, network, disk (instance store), status checks.
+        \textbf{Memory and disk-space usage need the CloudWatch agent}.
+  \item Access without SSH keys/open port 22: \textbf{SSM Session Manager} (IAM-controlled, logged).
+\end{itemize}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Batch jobs that can restart, cheapest}{Spot Instances (Spot Fleet)}
+  \qa{Steady production 24/7 for 3 years, may change instance type/Region, Lambda too}{Compute Savings Plan}
+  \qa{Software licensed per physical core}{Dedicated Hosts}
+  \qa{HPC nodes need lowest network latency}{Cluster placement group (+ EFA)}
+  \qa{Highest random I/O, data can be lost / is replicated}{Instance store}
+  \qa{DB needs 50,000 sustained IOPS}{io2 (Block Express) volume}
+  \qa{Increase IOPS without paying for more GB}{gp3}
+  \qa{Instance must keep in-memory state across stop/start}{Hibernate}
+  \qa{Monitor memory utilization of EC2}{CloudWatch agent (custom metric)}
+  \qa{Admins need shell access, no bastion, audit sessions}{Systems Manager Session Manager}
+\end{itemize}
+\end{qpattern}
+% =====================================================================
+\section{Elastic Load Balancing \& Auto Scaling}\label{sec:elb}
+% =====================================================================
+
+\subsection{Load balancer types}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{2.4cm}P{1.4cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Type}} & \textcolor{white}{\textbf{Layer}} & \textcolor{white}{\textbf{Key facts / when to choose}}\\
+\midrule
+\textbf{ALB} (Application) & 7 (HTTP/S, gRPC, WebSocket) & Content-based routing: \textbf{path} (\texttt{/api}), \textbf{host} (\texttt{api.example.com}), headers, query strings, source IP. Targets: instances, IPs, \textbf{Lambda}, containers (dynamic port mapping for ECS). Multiple TLS certs via \textbf{SNI}. Redirect HTTP\ra HTTPS, fixed responses, authenticate users with Cognito/OIDC. Client IP in \texttt{X-Forwarded-For}. Integrates with \textbf{WAF}.\\
+\rowcolor{rowgray}\textbf{NLB} (Network) & 4 (TCP, UDP, TLS) & Millions of requests/s, ultra-low latency, \textbf{one static IP per AZ (can attach Elastic IPs)}, preserves client source IP. Front for \textbf{PrivateLink} services. Use for non-HTTP protocols, gaming, IoT, or when clients need to whitelist IPs.\\
+\textbf{GWLB} (Gateway) & 3 (GENEVE, port 6081) & Insert fleets of \textbf{third-party virtual appliances} (firewalls, IDS/IPS, deep packet inspection) transparently into traffic flow.\\
+\rowcolor{rowgray}CLB (Classic) & 4/7 & Legacy. Answer is almost never CLB.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item \key{Cross-zone load balancing}: ALB on by default (free); NLB/GWLB off by default (inter-AZ data charges when on).
+  \item \key{Sticky sessions}: cookie-based affinity (ALB/CLB). Better long-term answer for
+        session state: \textbf{ElastiCache or DynamoDB} so instances stay stateless.
+  \item \key{Deregistration delay} (connection draining): lets in-flight requests finish (default 300 s).
+  \item \key{Health checks} decide target health; with ASG, enable \textbf{ELB health checks}
+        on the ASG so unhealthy (but running) instances are replaced.
+  \item TLS: certificates from \textbf{ACM}. To make the security group of instances accept only
+        LB traffic, reference the \textbf{LB's security group} as source.
+\end{itemize}
+
+\subsection{Auto Scaling Groups (ASG)}
+\begin{itemize}
+  \item Defined by a \textbf{launch template} (preferred; launch configurations are legacy),
+        subnets across AZs, and min / desired / max capacity.
+  \item Replaces unhealthy instances (EC2 status checks by default, ELB checks if enabled).
+  \item Free; you pay for the instances. Can mix On-Demand and Spot with \textbf{mixed instances policy}.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Scaling policy}} & \textcolor{white}{\textbf{Use it when}}\\
+\midrule
+Target tracking & ``Keep average CPU at 50\%'' or ``1,000 requests per target''. Simplest, usually the right answer.\\
+\rowcolor{rowgray}Step scaling & Different responses for different alarm breach sizes.\\
+Simple scaling & One adjustment then wait for cooldown (legacy-ish).\\
+\rowcolor{rowgray}Scheduled & Known patterns: ``every Monday 9 AM traffic spikes''.\\
+Predictive & ML forecast of recurring daily/weekly patterns; scales \emph{ahead} of load.\\
+\rowcolor{rowgray}Scale on SQS backlog & Custom metric \emph{backlog per instance} = \texttt{ApproximateNumberOfMessagesVisible} / instances, with target tracking.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item \key{Cooldown} (default 300 s) prevents flapping. \key{Warm pools}: pre-initialized
+        instances for apps with long boot times. \key{Lifecycle hooks}: run actions on
+        launch/terminate (install software, copy logs before termination).
+  \item \key{Default termination policy}: balance AZs first (AZ with most instances), then
+        oldest launch template/config, then closest to next billing hour.
+  \item \key{Instance refresh}: rolling replacement after changing the launch template (new AMI).
+\end{itemize}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Route \texttt{/images} and \texttt{/api} to different target groups}{ALB path-based routing}
+  \qa{Clients need fixed IP addresses to allow-list}{NLB with Elastic IPs (or Global Accelerator)}
+  \qa{Inspect all traffic with a third-party firewall appliance fleet}{Gateway Load Balancer}
+  \qa{Users get logged out when routed to another instance}{Store sessions in ElastiCache/DynamoDB (or sticky sessions)}
+  \qa{Traffic spike every weekday at 8 AM}{Scheduled scaling (or predictive)}
+  \qa{App takes 10 minutes to boot, scale-out is too slow}{Warm pool or golden AMI}
+  \qa{ASG keeps unhealthy instances that still pass EC2 checks}{Enable ELB health checks on the ASG}
+\end{itemize}
+\end{qpattern}
+
+% =====================================================================
+\section{Amazon VPC \& Hybrid Networking (Highest Priority)}\label{sec:vpc}
+% =====================================================================
+
+\subsection{Building blocks}
+\begin{itemize}
+  \item VPC is \textbf{regional}; CIDR from \texttt{/16} to \texttt{/28}; can add secondary
+        CIDRs. Plan non-overlapping ranges if you will ever peer or connect on-prem.
+  \item \key{Subnets} live in \textbf{one AZ}. \textbf{AWS reserves 5 IPs per subnet}
+        (network, VPC router, DNS, future use, broadcast). A \texttt{/28} gives 16 \ra 11 usable.
+  \item \key{Public subnet} = route table has \texttt{0.0.0.0/0} \ra \textbf{Internet Gateway}
+        (and instances have public IPs). \key{Private subnet} = no route to the IGW.
+  \item \key{Route tables}: most specific route wins (longest prefix match). Each subnet
+        associates with exactly one route table.
+  \item \key{Internet Gateway}: one per VPC, horizontally scaled, HA by design.
+        \key{Egress-only IGW}: outbound-only for \textbf{IPv6} (IPv6 equivalent of a NAT).
+  \item DNS: \texttt{enableDnsSupport} and \texttt{enableDnsHostnames} must be true for private
+        hosted zones and interface endpoint private DNS.
+\end{itemize}
+
+\subsection{NAT Gateway vs NAT instance}
+\begin{itemize}
+  \item \key{NAT Gateway}: managed, scales up to 100 Gbps, placed in a \textbf{public subnet},
+        \textbf{AZ-resilient only}: for HA create \textbf{one NAT GW per AZ} and route each
+        AZ's private subnets to its own NAT GW. Charged per hour + per GB processed.
+        No security groups on it.
+  \item \key{NAT instance}: EC2 you manage, must \textbf{disable source/destination check},
+        can be used as bastion, supports SGs and port forwarding. Legacy; rarely the answer
+        unless ``cheapest for tiny traffic'' and management is acceptable.
+\end{itemize}
+
+\subsection{Security Groups vs Network ACLs (classic question)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}L L@{}}
+\toprule
+\rowcolor{awsdark} & \textcolor{white}{\textbf{Security Group}} & \textcolor{white}{\textbf{Network ACL}}\\
+\midrule
+Attached to & ENI / instance & Subnet\\
+\rowcolor{rowgray}State & \textbf{Stateful} (return traffic auto-allowed) & \textbf{Stateless} (allow return traffic explicitly, \textbf{ephemeral ports 1024--65535})\\
+Rules & \textbf{Allow only} & Allow \textbf{and Deny}\\
+\rowcolor{rowgray}Evaluation & All rules evaluated & Rules in number order, first match wins\\
+Default & New SG: deny all in, allow all out & Default NACL: allow all; custom NACL: deny all\\
+\rowcolor{rowgray}Special & Can reference other SGs (e.g.\ app SG allows DB SG) & Only way to \textbf{block a specific IP/CIDR} inside the VPC\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{examtip}
+``Block a malicious IP address'' \ra NACL deny rule (or WAF if traffic comes through ALB/CloudFront).
+Security groups cannot deny. For a 3-tier app: ALB SG allows 443 from \texttt{0.0.0.0/0};
+web SG allows traffic \emph{from the ALB SG}; DB SG allows 3306 \emph{from the web SG}.
+\end{examtip}
+
+\subsection{Connecting VPCs}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Option}} & \textcolor{white}{\textbf{Key facts}}\\
+\midrule
+\textbf{VPC Peering} & 1:1, private, cross-account and cross-Region. \textbf{Not transitive} (A--B, B--C does not give A--C), \textbf{no overlapping CIDRs}, no edge-to-edge routing (cannot use the peer's IGW/NAT/VPN). Must update route tables on both sides. Cheap for a few VPCs.\\
+\rowcolor{rowgray}\textbf{Transit Gateway} & Regional \textbf{hub-and-spoke} router for thousands of VPCs + VPN + Direct Connect. \textbf{Transitive}. Route tables on the TGW for segmentation. Inter-Region TGW peering. Supports \textbf{IP multicast} and \textbf{ECMP} across multiple VPN tunnels (scale VPN bandwidth). Share across accounts with RAM.\\
+\textbf{PrivateLink} (Interface endpoint service) & Expose \textbf{one service} (behind an NLB or GWLB) to many consumer VPCs/accounts, \textbf{overlapping CIDRs OK}, no peering, one-directional. ``SaaS provider offers service to customers privately'' \ra PrivateLink.\\
+\rowcolor{rowgray}VPC sharing (RAM) & Share subnets of one VPC with other accounts in the org; they launch resources into the shared subnets.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{VPC Endpoints}
+\begin{itemize}
+  \item \key{Gateway endpoint}: \textbf{only S3 and DynamoDB}, entry in the \textbf{route table},
+        \textbf{free}, same Region only, not reachable from on-prem/peered VPCs.
+  \item \key{Interface endpoint} (PrivateLink): ENI with private IP in your subnet, most AWS
+        services (and S3 too), has a security group, \textbf{charged hourly + per GB},
+        \textbf{reachable from on-prem via VPN/DX} and peered VPCs.
+  \item Restrict access further with \textbf{endpoint policies} and bucket policies using
+        \texttt{aws:SourceVpce}.
+\end{itemize}
+
+\begin{trap}
+Private instances pulling large amounts of data from S3 through a NAT Gateway \ra high NAT
+processing charges. The fix is an \textbf{S3 Gateway endpoint} (free). If on-premises servers need
+private access to S3 over Direct Connect/VPN, a Gateway endpoint will \emph{not} work \ra
+\textbf{S3 Interface endpoint}.
+\end{trap}
+
+\subsection{Hybrid connectivity}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Option}} & \textcolor{white}{\textbf{Key facts}}\\
+\midrule
+\textbf{Site-to-Site VPN} & IPsec over the internet, \textbf{quick to set up} (minutes/hours), encrypted, up to 1.25 Gbps per tunnel. Virtual Private Gateway (VGW) or TGW on AWS side, Customer Gateway (CGW) on-prem. \textbf{2 tunnels} per connection for HA. Accelerated VPN uses Global Accelerator. Route propagation / BGP.\\
+\rowcolor{rowgray}\textbf{Direct Connect (DX)} & Private dedicated line via a DX location. Dedicated (1/10/100 Gbps) or Hosted (50 Mbps--10 Gbps via partner). \textbf{Takes weeks to months} to provision. Consistent latency, lower data-out cost. \textbf{Not encrypted by default} \ra VPN over DX (or MACsec on supported links). Public VIF (AWS public services), private VIF (VPC), transit VIF (TGW).\\
+DX Gateway & One DX connection to VPCs in \textbf{many Regions/accounts}.\\
+\rowcolor{rowgray}DX resiliency & Highest: two DX locations, two connections each. Cost-effective backup: \textbf{Site-to-Site VPN as backup} for DX.\\
+VPN CloudHub & Hub-and-spoke VPN between multiple branch offices via one VGW.\\
+\rowcolor{rowgray}Client VPN & Individual users (laptops) \ra VPC over OpenVPN.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{examtip}
+``Need connectivity \textbf{now}'' or ``within a week'' \ra Site-to-Site VPN (possibly as a
+bridge until DX is ready). ``Consistent bandwidth, large transfers, predictable latency'' \ra
+Direct Connect. ``DX must be encrypted'' \ra IPsec VPN over DX (or MACsec).
+\end{examtip}
+
+\subsection{Other VPC features}
+\begin{itemize}
+  \item \key{VPC Flow Logs}: IP traffic metadata (accept/reject) at VPC, subnet or ENI level \ra
+        CloudWatch Logs or S3 (query with Athena). Does not capture packet contents.
+        Packet capture \ra \key{Traffic Mirroring}.
+  \item \key{Bastion host} in public subnet for SSH to private instances; modern answer is
+        \key{SSM Session Manager} (no inbound ports).
+  \item \key{AWS Network Firewall}: managed stateful L3--L7 firewall for the whole VPC
+        (domain filtering, IPS rules). Centralize with Transit Gateway + inspection VPC.
+  \item \key{Route~53 Resolver endpoints}: \textbf{Inbound} (on-prem resolves AWS private
+        names) and \textbf{Outbound} (VPC resolves on-prem domains via forwarding rules).
+  \item \key{Reachability Analyzer}: checks whether a path between two resources is
+        reachable and why not.
+\end{itemize}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Private instances need software updates from the internet, HA}{NAT Gateway in each AZ}
+  \qa{Connect 50 VPCs and on-prem with minimal management}{Transit Gateway}
+  \qa{Connect 2 VPCs, lowest cost}{VPC Peering}
+  \qa{Expose a service to hundreds of customer VPCs with overlapping CIDRs}{PrivateLink (NLB + endpoint service)}
+  \qa{Lambda/EC2 in private subnet calls DynamoDB privately and cheaply}{DynamoDB Gateway endpoint}
+  \qa{On-prem DNS must resolve AWS private hosted zone names}{Route~53 Resolver inbound endpoint}
+  \qa{Dedicated, consistent connection + encrypted}{Direct Connect + IPsec VPN on top}
+  \qa{Find source of rejected traffic}{VPC Flow Logs}
+\end{itemize}
+\end{qpattern}
+
+% =====================================================================
+\section{Route 53, CloudFront \& Global Accelerator}\label{sec:edge}
+% =====================================================================
+
+\subsection{Route 53}
+\begin{itemize}
+  \item Records: A (IPv4), AAAA (IPv6), CNAME (hostname \ra hostname, \textbf{not allowed at
+        the zone apex}), MX, TXT, NS, etc.
+  \item \key{Alias record}: AWS extension, points to AWS resources (ELB, CloudFront, S3
+        website, API Gateway, another record), \textbf{works at the zone apex} (\texttt{example.com}),
+        \textbf{free queries}, health-check aware. Cannot point to an EC2 DNS name.
+  \item \key{Public} vs \key{private hosted zones} (private = resolved only inside associated VPCs).
+  \item \key{Health checks}: endpoint, calculated (combine others), or based on a CloudWatch
+        alarm (needed for \textbf{private} resources since checkers are on the internet).
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Routing policy}} & \textcolor{white}{\textbf{Use it when}}\\
+\midrule
+Simple & One resource (or random among multiple values, no health checks).\\
+\rowcolor{rowgray}Weighted & Split traffic by percentage: \textbf{canary / blue-green}, A/B testing.\\
+Latency-based & Send users to the Region with lowest latency for them.\\
+\rowcolor{rowgray}Failover & Active-passive DR: primary with health check, secondary used when primary unhealthy.\\
+Geolocation & Route by user's \textbf{country/continent}: localized content, \textbf{legal/licensing restrictions}. Needs a default record.\\
+\rowcolor{rowgray}Geoproximity & Route by distance with a \textbf{bias} to shift traffic between regions (Traffic Flow).\\
+Multivalue answer & Return up to 8 healthy records (client-side load balancing; not a replacement for ELB).\\
+\rowcolor{rowgray}IP-based & Route by client CIDR (e.g.\ ISP-specific routing).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{CloudFront (CDN)}
+\begin{itemize}
+  \item Caches content at 400+ edge locations; origins: S3, ALB, EC2, any HTTP server,
+        MediaStore. Supports dynamic content, WebSocket, \textbf{origin failover} (origin groups).
+  \item \key{Origin Access Control (OAC)} (replaces OAI): only CloudFront can read the S3 bucket.
+        For custom origins (ALB), restrict with a secret custom header or managed prefix list.
+  \item \key{Signed URLs} (one file) vs \key{signed cookies} (many files, e.g.\ premium area of a site).
+  \item \key{Geo restriction} (allow/deny countries), \key{WAF} integration, \key{Shield Standard}
+        built in. \key{Field-level encryption} protects specific form fields end to end.
+  \item \key{Cache behaviors} per path pattern, TTLs, cache key (headers/cookies/query strings).
+        Invalidate to force refresh (or use versioned file names).
+  \item \key{CloudFront Functions} (lightweight JS, viewer request/response, header rewrites,
+        URL redirects) vs \key{Lambda@Edge} (heavier logic, network access, origin events).
+  \item ACM certificate for CloudFront must be in \textbf{us-east-1}.
+  \item \key{Price classes} reduce cost by using only some edge regions.
+\end{itemize}
+
+\subsection{Global Accelerator}
+\begin{itemize}
+  \item Two \textbf{static anycast IPs}; traffic enters the AWS backbone at the nearest edge and
+        goes to regional endpoints (ALB, NLB, EC2, EIP).
+  \item \textbf{No caching}. Good for \textbf{TCP/UDP} (gaming, IoT, VoIP), static IP requirements,
+        and \textbf{fast regional failover} (seconds, no DNS caching issues).
+\end{itemize}
+
+\begin{concept}[-- CloudFront vs Global Accelerator]
+Both use the edge network. \textbf{CloudFront} = HTTP(S) content, caching, static/dynamic web.
+\textbf{Global Accelerator} = any TCP/UDP, static IPs, deterministic fast failover, no caching.
+\end{concept}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Point \texttt{example.com} (apex) to an ALB}{Route~53 Alias record}
+  \qa{Send 10\% of traffic to the new version}{Weighted routing}
+  \qa{Users in Germany must only see EU site / content restricted by country}{Geolocation routing (or CloudFront geo restriction)}
+  \qa{Active-passive DR in a second Region}{Failover routing + health checks}
+  \qa{Global UDP game needs static IPs and low latency}{Global Accelerator}
+  \qa{Reduce latency of a static website worldwide and secure the S3 origin}{CloudFront + OAC}
+  \qa{Paid subscribers access many private videos}{CloudFront signed cookies}
+\end{itemize}
+\end{qpattern}
+% =====================================================================
+\section{Databases (High Priority)}\label{sec:db}
+% =====================================================================
+
+\subsection{Choosing a database}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{4.4cm}P{3.2cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Requirement}} & \textcolor{white}{\textbf{Service}} & \textcolor{white}{\textbf{Note}}\\
+\midrule
+Relational, OLTP, existing MySQL/PostgreSQL/Oracle/SQL Server & RDS & Managed patching/backups.\\
+\rowcolor{rowgray}Relational, high performance + HA, auto-growing storage, global & Aurora & 5$\times$ MySQL / 3$\times$ PostgreSQL throughput claim.\\
+Key-value / document, any scale, single-digit ms, serverless & DynamoDB & Plan access patterns up front.\\
+\rowcolor{rowgray}In-memory cache, sessions, leaderboards & ElastiCache (Redis/Valkey/Memcached) & Needs app changes.\\
+OLAP / data warehouse / BI on huge data & Redshift & Columnar, MPP.\\
+\rowcolor{rowgray}MongoDB-compatible documents & DocumentDB & \\
+Graph (social networks, fraud rings, recommendations) & Neptune & \\
+\rowcolor{rowgray}Apache Cassandra-compatible & Keyspaces & Serverless wide-column.\\
+Time-series (IoT, metrics) & Timestream & \\
+\rowcolor{rowgray}Full-text search, log analytics & OpenSearch Service & \\
+Immutable, cryptographically verifiable ledger & QLDB (end of support 2025; exam may still list it) & Aurora PostgreSQL is AWS's suggested replacement.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Amazon RDS}
+\begin{concept}[-- Multi-AZ is for availability, Read Replicas are for read scaling]
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}L L@{}}
+ & \textbf{Multi-AZ} & \textbf{Read Replica}\\
+\midrule
+Purpose & HA / failover & Scale reads, reporting, cross-Region DR\\
+Replication & \textbf{Synchronous} & \textbf{Asynchronous}\\
+Readable? & Instance deployment: standby \textbf{not readable}. Multi-AZ \emph{DB cluster} (MySQL/PostgreSQL): 2 readable standbys & Yes, own endpoint\\
+Failover & Automatic, same DNS endpoint (1--2 min) & Manual \textbf{promotion} to standalone DB\\
+Scope & Within a Region & Same AZ, cross-AZ or \textbf{cross-Region}; up to 15 replicas\\
+\end{tabularx}
+\end{concept}
+
+\begin{itemize}
+  \item \key{Backups}: automated (retention 1--35 days, \textbf{point-in-time restore} to about 5
+        minutes ago) and manual snapshots (kept until you delete them; copy cross-Region/account).
+        Restore always creates a \textbf{new} DB instance.
+  \item \key{Encryption}: choose at creation (KMS). \textbf{Cannot encrypt an existing unencrypted DB
+        in place} \ra snapshot \ra copy snapshot with encryption \ra restore. Replicas and snapshots
+        of encrypted DBs are encrypted. In transit: SSL/TLS (force with a parameter).
+  \item \key{RDS Proxy}: connection pooling, reduces failover time (up to $\sim$66\%), enforces IAM
+        auth and Secrets Manager. ``\textbf{Lambda functions exhaust DB connections}'' \ra RDS Proxy.
+  \item \key{IAM database authentication} (MySQL, PostgreSQL): auth token instead of password.
+  \item \key{Storage autoscaling}, \key{Performance Insights} (find slow queries), \key{Enhanced
+        Monitoring} (OS-level metrics).
+  \item \key{RDS Custom}: access to underlying OS/DB (Oracle, SQL Server) for custom patches/agents.
+  \item Stopped instances auto-start after 7 days. For infrequent use, consider snapshot + delete or Aurora Serverless.
+\end{itemize}
+
+\subsection{Amazon Aurora}
+\begin{itemize}
+  \item MySQL/PostgreSQL compatible. Storage: \textbf{6 copies across 3 AZs}, self-healing,
+        auto-grows in 10 GB increments (up to 128 TiB). Writes need 4/6, reads 3/6.
+  \item Up to \textbf{15 Aurora Replicas}, failover typically $<$30 s (replicas share the storage
+        volume, so replica lag is very low).
+  \item \key{Endpoints}: \textbf{cluster (writer)}, \textbf{reader} (load-balanced across replicas),
+        \textbf{custom} (subset, e.g.\ larger instances for analytics), instance endpoints.
+  \item \key{Aurora Serverless v2}: scales capacity in fine increments; for \textbf{unpredictable,
+        intermittent or spiky} workloads, dev/test, multi-tenant SaaS.
+  \item \key{Aurora Global Database}: one primary Region, secondary read-only Regions (classic exam:
+        up to 5) with storage-level replication \textbf{typically under 1 second}. Promote a
+        secondary in \textbf{under a minute} (RPO $\approx$ 1 s, RTO $<$ 1 min). Also gives low-latency
+        global reads.
+  \item \key{Backtrack} (MySQL): rewind the DB in place without restoring a backup.
+        \key{Cloning}: fast copy-on-write clone for test environments from production.
+  \item \key{Aurora I/O-Optimized}: predictable pricing for I/O-heavy workloads.
+\end{itemize}
+
+\subsection{Amazon DynamoDB}
+\begin{itemize}
+  \item Serverless NoSQL key-value/document; data replicated across 3 AZs; max item size \textbf{400 KB}
+        (bigger objects \ra store in S3, keep pointer in DynamoDB).
+  \item Primary key: \textbf{partition key} or \textbf{partition + sort key}. Choose a high-cardinality
+        partition key to avoid hot partitions.
+  \item \key{Capacity modes}: \textbf{On-demand} (unpredictable traffic, pay per request) vs
+        \textbf{Provisioned} (RCU/WCU, with auto scaling, cheaper for steady predictable load).
+        1 WCU = one 1 KB write/s. 1 RCU = one strongly consistent 4 KB read/s (or two eventually consistent).
+  \item \key{Indexes}: \textbf{LSI} (same partition key, different sort key, \textbf{only at table creation}),
+        \textbf{GSI} (different partition key, add any time, own capacity).
+  \item \key{DAX}: in-memory write-through cache for DynamoDB, \textbf{microsecond} reads, no app logic
+        change beyond using the DAX client.
+  \item \key{DynamoDB Streams}: ordered item-level changes (24 h retention) \ra Lambda triggers
+        (e.g.\ send email when an order is inserted). Kinesis Data Streams for DynamoDB also available.
+  \item \key{Global Tables}: \textbf{multi-Region, multi-active} (read/write in every Region),
+        uses streams. ``Low-latency writes in several Regions'' \ra Global Tables.
+  \item \key{TTL}: auto-delete expired items (sessions) at no cost.
+  \item \key{Backups}: on-demand, \textbf{PITR up to 35 days}; \textbf{export to S3} (no RCU consumption)
+        for analytics with Athena; import from S3.
+  \item Transactions (ACID across items/tables), fine-grained access via IAM conditions
+        (\texttt{dynamodb:LeadingKeys}).
+\end{itemize}
+
+\subsection{Amazon ElastiCache}
+\begin{itemize}
+  \item \textbf{Redis / Valkey}: replication, Multi-AZ with auto-failover, persistence, backups,
+        rich data types (\textbf{sorted sets for leaderboards}), pub/sub, Redis AUTH, encryption.
+  \item \textbf{Memcached}: multi-threaded, sharding, \textbf{no replication or persistence}, simple cache.
+  \item Patterns: \textbf{lazy loading / cache-aside} (populate on miss; risk of stale data),
+        \textbf{write-through} (update cache on every write; never stale, more writes), use TTLs.
+  \item Typical answers: offload read-heavy DB queries, store \textbf{user sessions} to make the web tier stateless.
+\end{itemize}
+
+\subsection{Amazon Redshift}
+\begin{itemize}
+  \item Columnar, MPP data warehouse for OLAP/BI. Leader node + compute nodes, or \textbf{Redshift Serverless}.
+  \item \key{Redshift Spectrum}: query data in S3 without loading it. \key{Concurrency scaling},
+        \key{RA3} nodes with managed storage.
+  \item Snapshots to S3, can automatically copy snapshots to another Region (DR). Load data with
+        \texttt{COPY} from S3 or stream via Firehose.
+\end{itemize}
+
+\begin{trap}
+\begin{itemize}
+  \item Multi-AZ standby (instance deployment) does \emph{not} serve reads. ``Reduce read load'' is never Multi-AZ alone.
+  \item Read replicas do not provide automatic failover (except Aurora replicas, which do).
+  \item DynamoDB is not the answer when the question needs complex joins/ad-hoc relational queries.
+  \item ElastiCache is not ``without code changes''; DAX needs only a client change; RDS Proxy needs only an endpoint change.
+\end{itemize}
+\end{trap}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{RDS must survive an AZ failure automatically}{Multi-AZ}
+  \qa{Reporting queries slow down the production DB}{Read replica (Aurora: reader/custom endpoint)}
+  \qa{DR for a relational DB in another Region with RPO of seconds and RTO of a minute}{Aurora Global Database}
+  \qa{Unpredictable relational workload, idle most of the day}{Aurora Serverless v2}
+  \qa{Many Lambda invocations open too many DB connections}{RDS Proxy}
+  \qa{Rotate DB passwords automatically}{Secrets Manager}
+  \qa{Key-value, millions of requests/s, serverless}{DynamoDB (on-demand if unpredictable)}
+  \qa{DynamoDB reads need microsecond latency}{DAX}
+  \qa{Users in 3 Regions write with low latency}{DynamoDB Global Tables}
+  \qa{Real-time gaming leaderboard}{ElastiCache for Redis (sorted sets)}
+  \qa{Petabyte-scale analytics with complex SQL for BI}{Redshift}
+  \qa{Encrypt an existing unencrypted RDS DB}{Snapshot \ra encrypted copy \ra restore}
+\end{itemize}
+\end{qpattern}
+
+% =====================================================================
+\section{Decoupling, Messaging \& Streaming (High Priority)}\label{sec:decouple}
+% =====================================================================
+
+\subsection{Amazon SQS}
+\begin{itemize}
+  \item Pull-based queue, fully managed, scales automatically. Consumers poll, process,
+        then \textbf{delete} the message.
+  \item \key{Standard}: nearly unlimited throughput, \textbf{at-least-once} delivery (duplicates possible),
+        best-effort ordering.
+  \item \key{FIFO}: \textbf{exactly-once processing, strict order} per message group ID, name ends in
+        \texttt{.fifo}. Classic limit 300 msg/s (3,000 with batching); high-throughput mode goes much higher.
+        Deduplication by content hash or deduplication ID (5-minute window).
+  \item \key{Visibility timeout} (default 30 s, max 12 h): message hidden while being processed.
+        Processing longer than timeout \ra duplicates \ra increase it or call \texttt{ChangeMessageVisibility}.
+  \item \key{Retention}: default 4 days, 1 min to \textbf{14 days}. Message size classic limit
+        \textbf{256 KB} (larger: Extended Client Library storing payload in S3).
+  \item \key{Long polling} (\texttt{WaitTimeSeconds} up to 20 s): fewer empty responses, lower cost.
+  \item \key{Dead-letter queue}: after \texttt{maxReceiveCount} failures; inspect poison messages, redrive later.
+  \item \key{Delay queues}: postpone delivery up to 15 minutes.
+  \item Scale consumers with ASG on queue depth (backlog per instance).
+\end{itemize}
+
+\subsection{Amazon SNS}
+\begin{itemize}
+  \item Push-based \textbf{pub/sub}: one message to many subscribers (SQS, Lambda, HTTP(S), email,
+        SMS, mobile push, Firehose).
+  \item \key{Fan-out pattern}: SNS topic \ra multiple SQS queues so each consumer system gets its own
+        durable copy (e.g.\ order placed \ra shipping queue + billing queue + analytics queue).
+  \item \key{Message filtering} (filter policies) so each subscriber only gets relevant messages.
+  \item \key{FIFO topics} (with SQS FIFO subscribers) for ordered fan-out.
+\end{itemize}
+
+\subsection{Amazon Kinesis family}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Service}} & \textcolor{white}{\textbf{Key facts}}\\
+\midrule
+\textbf{Kinesis Data Streams} & \textbf{Real-time} (ms) streaming. Data retained 24 h by default (up to 365 days) \ra \textbf{replay}, multiple consumers read the same data. Ordering per \textbf{partition key} (shard). Provisioned shards (1 MB/s or 1,000 records/s in, 2 MB/s out per shard) or on-demand mode. You write consumers (Lambda, KCL apps, Flink).\\
+\rowcolor{rowgray}\textbf{Amazon Data Firehose} (Kinesis Data Firehose) & \textbf{Fully managed delivery} (near real-time, buffers by size/time) to \textbf{S3, Redshift, OpenSearch, Splunk, HTTP endpoints}. Optional Lambda transformation, format conversion to Parquet/ORC, compression. No replay, no storage. ``Load streaming data into S3/Redshift with least effort'' \ra Firehose.\\
+Managed Service for Apache Flink & Real-time SQL/Java analytics on streams (formerly Kinesis Data Analytics).\\
+\rowcolor{rowgray}Kinesis Video Streams & Video ingestion for analytics/ML.\\
+Amazon MSK & Managed \textbf{Apache Kafka}; for existing Kafka workloads or messages larger than Kinesis limits.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{EventBridge, Step Functions, Amazon MQ}
+\begin{itemize}
+  \item \key{EventBridge}: serverless event bus. Rules match events (AWS services, your apps,
+        \textbf{SaaS partners} like Zendesk/Datadog) and route to targets. Cross-account event buses,
+        archive \& replay, schema registry. \textbf{EventBridge Scheduler / scheduled rules}
+        replace cron on EC2 (``run a Lambda every night at 1 AM'').
+  \item \key{Step Functions}: \textbf{orchestrate} multi-step workflows with state, retries, error handling,
+        parallel branches, human approval (wait for callback). Standard (long, exactly-once, up to 1 year)
+        vs Express (high-volume, short).
+  \item \key{Amazon MQ}: managed ActiveMQ/RabbitMQ for \textbf{migrating existing apps that use
+        standard protocols} (AMQP, MQTT, STOMP, OpenWire, JMS) without rewriting to SQS/SNS.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{2.4cm}L L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Service}} & \textcolor{white}{\textbf{Model}} & \textcolor{white}{\textbf{Pick it for}}\\
+\midrule
+SQS & Queue, pull, one consumer group per message & Buffering, decoupling tiers, absorbing spikes, work queues\\
+\rowcolor{rowgray}SNS & Pub/sub, push & Notify many subscribers at once, fan-out\\
+Kinesis DS & Stream, ordered shards, replay & Real-time analytics, clickstreams, IoT telemetry, multiple consumers\\
+\rowcolor{rowgray}Firehose & Managed delivery & Stream into S3/Redshift/OpenSearch with no code\\
+EventBridge & Event routing with rules & Reacting to AWS/SaaS events, schedules, event-driven architectures\\
+\rowcolor{rowgray}Step Functions & Workflow orchestration & Ordered multi-step processes with retries and branching\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Web tier overwhelms the processing tier during sales; orders must not be lost}{SQS between tiers + ASG on queue depth}
+  \qa{Orders must be processed exactly once, in order}{SQS FIFO}
+  \qa{One event must trigger several independent systems}{SNS fan-out to multiple SQS queues (or EventBridge)}
+  \qa{Messages that fail repeatedly block processing}{Dead-letter queue}
+  \qa{Clickstream analyzed in real time by several apps and replayable}{Kinesis Data Streams}
+  \qa{Store IoT data into S3 in Parquet with minimal code}{Amazon Data Firehose}
+  \qa{Migrate on-prem app using RabbitMQ/MQTT with minimal changes}{Amazon MQ}
+  \qa{Run a job on a schedule without servers}{EventBridge Scheduler \ra Lambda}
+  \qa{Coordinate several Lambda steps with retries and approvals}{Step Functions}
+\end{itemize}
+\end{qpattern}
+% =====================================================================
+\section{Serverless \& Containers}\label{sec:serverless}
+% =====================================================================
+
+\subsection{AWS Lambda}
+\begin{itemize}
+  \item Event-driven functions. Limits to know: \textbf{max 15 minutes}, memory 128 MB--10 GB
+        (CPU scales with memory), \texttt{/tmp} up to 10 GB, deployment package 50 MB zipped /
+        250 MB unzipped or \textbf{container image up to 10 GB}.
+  \item \key{Concurrency}: default 1,000 per Region (soft limit). \textbf{Reserved concurrency}
+        (guarantee and cap for one function) vs \textbf{Provisioned concurrency} (pre-warmed, removes
+        \textbf{cold starts}).
+  \item \key{In a VPC}: gets ENIs in your subnets; to reach the internet it needs a \textbf{NAT Gateway}
+        (public subnet does not help); to reach AWS services privately use VPC endpoints.
+  \item Invocation: synchronous (API Gateway, ALB), asynchronous (S3, SNS, EventBridge; retries,
+        on-failure destination/DLQ), event source mapping (polls SQS, Kinesis, DynamoDB Streams).
+  \item Use \textbf{Layers} for shared libraries, environment variables (encrypt with KMS), execution
+        role for permissions.
+  \item Jobs longer than 15 min \ra ECS/Fargate, AWS Batch, or split with Step Functions.
+\end{itemize}
+
+\subsection{Amazon API Gateway}
+\begin{itemize}
+  \item Types: \textbf{REST API} (most features: caching, usage plans, API keys, request validation, WAF),
+        \textbf{HTTP API} (cheaper, lower latency, simpler), \textbf{WebSocket API} (real-time two-way: chat).
+  \item Endpoint types: \textbf{edge-optimized} (via CloudFront, global clients), \textbf{regional},
+        \textbf{private} (only from VPC via interface endpoint).
+  \item Auth: IAM (SigV4), \textbf{Cognito user pool authorizer}, \textbf{Lambda authorizer} (custom tokens),
+        API keys + usage plans for throttling/quotas per client (API keys are not for auth).
+  \item Throttling: account default 10,000 rps (burst 5,000) per Region; 429 errors when exceeded.
+        Integration timeout 29 s by default.
+  \item Response \textbf{caching} reduces backend calls.
+\end{itemize}
+
+\subsection{Containers}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Service}} & \textcolor{white}{\textbf{When to choose}}\\
+\midrule
+\textbf{ECS on Fargate} & Run containers with \textbf{no servers to manage}. Default answer for ``containers + least operational overhead''.\\
+\rowcolor{rowgray}ECS on EC2 & Need control of instances, GPUs, specific instance types, or cheaper at steady scale with RIs/Spot.\\
+\textbf{EKS} & Kubernetes required / migrating existing Kubernetes workloads (EKS on Fargate or managed node groups).\\
+\rowcolor{rowgray}ECR & Private container image registry (image scanning, cross-Region replication).\\
+App Runner & Simplest: deploy a web app/API from source or image, fully managed scaling and HTTPS.\\
+\rowcolor{rowgray}AWS Batch & Batch jobs at scale (queues, scheduling) on EC2/Spot/Fargate, no 15-min limit.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item ECS \textbf{task role} = permissions for the containers (least privilege per task);
+        \textbf{task execution role} = pull images from ECR, write logs; EC2 \textbf{instance role} = ECS agent.
+  \item Persistent shared storage for containers \ra \textbf{EFS} (works with Fargate).
+  \item ECS Service Auto Scaling (target tracking on CPU/memory/ALB requests).
+\end{itemize}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Process an uploaded file in a few seconds, pay per use}{Lambda triggered by S3}
+  \qa{Job runs 2 hours each night}{ECS Fargate task / AWS Batch scheduled by EventBridge (not Lambda)}
+  \qa{Lambda has slow cold starts for a latency-sensitive API}{Provisioned concurrency}
+  \qa{Lambda in VPC cannot reach external API}{Put it in private subnet with route to NAT Gateway}
+  \qa{Containerized microservices, no EC2 management}{ECS on Fargate}
+  \qa{Throttle and meter API usage per customer}{API Gateway usage plans + API keys}
+\end{itemize}
+\end{qpattern}
+
+% =====================================================================
+\section{Other Storage, Data Transfer \& Backup}\label{sec:storage}
+% =====================================================================
+
+\subsection{File storage}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Service}} & \textcolor{white}{\textbf{Key facts / when to choose}}\\
+\midrule
+\textbf{EFS} & Managed \textbf{NFS (POSIX) for Linux}, shared by thousands of instances across \textbf{multiple AZs} (mount target per AZ), elastic size, pay per use. Storage classes Standard / IA / Archive with lifecycle; One Zone option. Performance modes General Purpose / Max I/O; throughput modes Elastic (recommended), Provisioned, Bursting. Works with EC2, ECS, EKS, Lambda.\\
+\rowcolor{rowgray}\textbf{FSx for Windows File Server} & \textbf{SMB}, NTFS, \textbf{Active Directory} integration, DFS namespaces, Multi-AZ. ``Windows file share'' \ra this.\\
+\textbf{FSx for Lustre} & \textbf{HPC}, ML training, sub-ms latency, hundreds of GB/s. \textbf{Linked to S3} (lazy load from S3, write back). Scratch (temporary, cheaper) vs Persistent (replicated).\\
+\rowcolor{rowgray}\textbf{FSx for NetApp ONTAP} & Multi-protocol \textbf{NFS + SMB + iSCSI}, Linux/Windows/macOS, snapshots, compression/dedup. ``Migrate existing NetApp / NAS''.\\
+FSx for OpenZFS & NFS, migrate ZFS workloads, snapshots, low latency.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}
+EBS = one instance (block, one AZ). EFS = many Linux instances (file, multi-AZ). FSx for Windows = many
+Windows instances (SMB). Do not choose EFS for Windows.
+\end{trap}
+
+\subsection{Hybrid storage \& migration of data}
+\begin{itemize}
+  \item \key{Storage Gateway} (on-prem VM/appliance that connects local apps to AWS storage):
+    \begin{itemize}
+      \item \textbf{S3 File Gateway}: NFS/SMB shares backed by S3 objects, local cache for recent data.
+      \item \textbf{FSx File Gateway}: low-latency on-prem access to FSx for Windows (no longer offered to new customers).
+      \item \textbf{Volume Gateway}: iSCSI block volumes backed by EBS snapshots. \emph{Cached} (primary
+            data in S3, hot data local) vs \emph{Stored} (full dataset local, async backup to AWS).
+      \item \textbf{Tape Gateway}: virtual tape library for existing backup software \ra S3/Glacier.
+    \end{itemize}
+  \item \key{DataSync}: \textbf{online} transfer agent: NFS, SMB, HDFS, other clouds, S3 \ra S3 / EFS / FSx.
+        Scheduled, incremental, encrypts, verifies, \textbf{preserves metadata/permissions}.
+        ``Migrate/sync large file shares over the network'' \ra DataSync.
+  \item \key{Snow Family} (Snowball Edge Storage Optimized / Compute Optimized): \textbf{offline}
+        physical transfer when the network would take too long (rule of thumb: more than about a week),
+        or edge computing in disconnected locations.
+  \item \key{AWS Transfer Family}: managed \textbf{SFTP/FTPS/FTP/AS2} endpoints into S3 or EFS
+        (partners keep using SFTP).
+  \item \key{AWS Backup}: \textbf{centralized} backup policies for EC2, EBS, RDS, Aurora, DynamoDB, EFS,
+        FSx, Storage Gateway, S3; cross-Region and cross-account copies; org-wide backup policies;
+        \textbf{Backup Vault Lock} (WORM).
+\end{itemize}
+
+\begin{examtip}
+Transfer time check: $\text{data (bits)} \div \text{bandwidth} $. 100 TB over 1 Gbps $\approx$ 9--10 days
+at full utilization. If that is too long or the link is shared \ra Snowball. Ongoing/continuous sync
+\ra DataSync over DX or VPN.
+\end{examtip}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Shared file system for Linux web servers in multiple AZs}{EFS}
+  \qa{Windows apps need a shared drive with AD permissions}{FSx for Windows File Server}
+  \qa{HPC job processes data stored in S3 with very high throughput}{FSx for Lustre linked to S3}
+  \qa{On-prem apps keep using NFS but data should live in S3}{S3 File Gateway}
+  \qa{Replace physical tape backups without changing backup software}{Tape Gateway}
+  \qa{Move 50 TB of files to EFS over the network on a schedule}{DataSync}
+  \qa{Move 500 TB, limited bandwidth}{Snowball Edge (multiple devices)}
+  \qa{Central backup policy across accounts, immutable}{AWS Backup + Vault Lock}
+\end{itemize}
+\end{qpattern}
+
+% =====================================================================
+\section{Security, Encryption \& Compliance Services}\label{sec:security}
+% =====================================================================
+
+\subsection{AWS KMS}
+\begin{itemize}
+  \item Regional managed keys (HSM-backed). Key types: \textbf{AWS owned} (invisible to you),
+        \textbf{AWS managed} (\texttt{aws/service}, rotated yearly, cannot change policy),
+        \textbf{customer managed} (you control key policy, rotation, enable/disable, grants, can
+        schedule deletion with 7--30 day wait).
+  \item Symmetric (AES-256, most services) vs asymmetric (RSA/ECC, sign/verify, encrypt outside AWS).
+  \item \key{Envelope encryption}: KMS directly encrypts at most 4 KB; for data use a data key
+        (\texttt{GenerateDataKey}).
+  \item \key{Key policy} is required and is the primary access control (resource policy). Cross-account
+        use requires the key policy to allow the other account.
+  \item \key{Multi-Region keys}: same key material in several Regions (encrypt in one, decrypt in another).
+        Otherwise encrypted snapshots copied cross-Region must be \textbf{re-encrypted with a key in the target Region}.
+  \item All usage logged in \textbf{CloudTrail}. Imported key material (BYOK) possible.
+\end{itemize}
+
+\subsection{Keys, secrets and certificates}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Service}} & \textcolor{white}{\textbf{When to choose}}\\
+\midrule
+\textbf{CloudHSM} & Dedicated, single-tenant HSM in your VPC, \textbf{FIPS 140-2 Level 3}, \textbf{you} manage keys and users (AWS cannot access them). SSL/TLS offload, Oracle TDE, custom key store for KMS.\\
+\rowcolor{rowgray}\textbf{Secrets Manager} & Store secrets with \textbf{automatic rotation} (native for RDS/Aurora/Redshift/DocumentDB, Lambda for others), cross-Region replication. Paid per secret.\\
+SSM Parameter Store & Config values and secrets (SecureString via KMS), hierarchical, standard tier free. \textbf{No built-in rotation}. ``Cheapest place to store config''.\\
+\rowcolor{rowgray}\textbf{ACM} & Free public TLS certificates, \textbf{auto-renewal}, for ALB, NLB, CloudFront, API Gateway. Cannot install ACM public certs directly on EC2. Imported certs do not auto-renew (EventBridge/Config can alert on expiry).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Protection \& detection}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}L@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Service}} & \textcolor{white}{\textbf{One-line purpose (and exam trigger)}}\\
+\midrule
+\textbf{AWS WAF} & Layer-7 web firewall on \textbf{ALB, CloudFront, API Gateway, AppSync, Cognito}. Blocks SQL injection, XSS, bad IPs (IP sets), countries (geo match), \textbf{rate-based rules} (HTTP floods, brute force). Managed rule groups.\\
+\rowcolor{rowgray}\textbf{Shield} & DDoS protection. \textbf{Standard}: free, automatic L3/L4. \textbf{Advanced}: paid, 24/7 Shield Response Team, \textbf{cost protection} for scaling during attacks, advanced L7 detection with WAF.\\
+Firewall Manager & Central management of WAF, Shield Advanced, SGs, Network Firewall rules \textbf{across an Organization} (auto-apply to new accounts/resources).\\
+\rowcolor{rowgray}\textbf{GuardDuty} & ML \textbf{threat detection} from CloudTrail, VPC Flow Logs, DNS logs (+ S3, EKS, RDS login, Lambda, malware). ``Detect compromised instances / crypto mining / unusual API calls''.\\
+\textbf{Inspector} & Automated \textbf{vulnerability scanning} (CVEs, network exposure) of EC2, ECR images, Lambda.\\
+\rowcolor{rowgray}\textbf{Macie} & Discover \textbf{PII / sensitive data in S3} with ML.\\
+Security Hub & Aggregates findings from GuardDuty, Inspector, Macie, Config, etc.; security best-practice checks (CIS, AWS Foundational).\\
+\rowcolor{rowgray}Detective & Investigate root cause of findings (graph of entity behavior).\\
+\textbf{AWS Config} & Resource \textbf{configuration history} and \textbf{compliance rules} (``are all EBS volumes encrypted?''), automatic remediation via SSM Automation, conformance packs, aggregators across accounts.\\
+\rowcolor{rowgray}\textbf{CloudTrail} & \textbf{Who did what, when, from where} (API calls). Management events on by default (90-day event history); create a \textbf{trail} to S3 for long-term storage; \textbf{organization trail}; data events (S3 object-level, Lambda invoke) cost extra; log file integrity validation; CloudTrail Insights for unusual activity.\\
+Artifact & Download AWS compliance reports (SOC, PCI, ISO) and agreements (BAA).\\
+\rowcolor{rowgray}Audit Manager & Continuously collect evidence for audits.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}
+\begin{itemize}
+  \item WAF cannot attach to an NLB or directly to EC2. Security groups cannot block IPs (no deny).
+  \item GuardDuty \emph{detects}, it does not block. Inspector finds software vulnerabilities, not
+        malicious activity. Macie is only for S3 data.
+  \item Config tells you \emph{what changed in the resource}; CloudTrail tells you \emph{who made the API call}.
+\end{itemize}
+\end{trap}
+
+\begin{qpattern}
+\begin{itemize}
+  \qa{Protect web app from SQL injection and XSS}{AWS WAF on ALB/CloudFront}
+  \qa{Block an IP sending too many requests to the website}{WAF rate-based rule}
+  \qa{Large DDoS protection with expert support and cost protection}{Shield Advanced}
+  \qa{Keys in single-tenant hardware, customer-only control}{CloudHSM}
+  \qa{Detect anomalous API calls and compromised EC2}{GuardDuty}
+  \qa{Find credit card numbers stored in S3}{Macie}
+  \qa{Ensure all S3 buckets stay encrypted and auto-fix violations}{Config rule + SSM Automation remediation}
+  \qa{Investigate who deleted a resource}{CloudTrail}
+  \qa{TLS for ALB with no certificate renewal work}{ACM}
+\end{itemize}
+\end{qpattern}
+% =====================================================================
+\section{Monitoring, Management \& Cost}\label{sec:mgmt}
+% =====================================================================
+
+\subsection{CloudWatch}
+\begin{itemize}
+  \item \key{Metrics}: default EC2 every 5 min; \textbf{detailed monitoring} every 1 min (paid).
+        Custom metrics via API or the \textbf{CloudWatch agent} (memory, disk space, processes).
+  \item \key{Alarms} \ra SNS notification, ASG scaling, EC2 actions (stop/terminate/reboot/recover),
+        SSM. Composite alarms reduce noise.
+  \item \key{Logs}: log groups, retention settings, \textbf{metric filters} (turn log patterns into
+        metrics/alarms), \textbf{Logs Insights} (query), \textbf{subscription filters} (real-time stream to
+        Lambda, Kinesis, Firehose, OpenSearch), export to S3.
+  \item \key{Container Insights}, \key{Lambda Insights}, \key{Synthetics} (canaries test endpoints),
+        \key{dashboards} (cross-account/Region).
+  \item \key{X-Ray}: distributed tracing to find latency bottlenecks across microservices.
+\end{itemize}
+
+\subsection{Management \& deployment}
+\begin{itemize}
+  \item \key{CloudFormation}: infrastructure as code (templates, stacks, change sets, drift detection).
+        \textbf{StackSets} deploy to many accounts/Regions. ``Replicate the same environment in another
+        Region quickly'' \ra CloudFormation.
+  \item \key{Systems Manager}: Session Manager, Run Command (run scripts on a fleet), \textbf{Patch Manager}
+        (patch baselines, maintenance windows), Parameter Store, Automation runbooks, Inventory.
+  \item \key{Elastic Beanstalk}: PaaS for web apps (upload code, it provisions EC2/ASG/ELB/RDS).
+        ``Developers want to deploy without managing infrastructure'' (older-style answer).
+  \item \key{Service Catalog}: approved self-service products for users.
+  \item \key{Trusted Advisor}: checks for cost, security, fault tolerance, performance, service limits
+        (full checks with Business/Enterprise support).
+  \item \key{Compute Optimizer}: right-sizing recommendations (EC2, ASG, EBS, Lambda, ECS).
+  \item \key{Health Dashboard}: AWS events affecting \emph{your} resources (scheduled maintenance).
+\end{itemize}
+
+\subsection{Cost tools}
+\begin{itemize}
+  \item \key{Cost Explorer} (visualize, forecast, RI/SP recommendations), \key{Budgets} (alerts on
+        cost/usage/RI coverage, budget actions), \key{Cost and Usage Report / Data Exports} (most
+        detailed data \ra Athena/QuickSight), \key{cost allocation tags} (activate to see costs per project),
+        \key{Cost Anomaly Detection}.
+  \item Data transfer basics: inbound free; outbound to internet charged; between AZs charged; within
+        an AZ using private IPs free. CloudFront often cheaper than serving from S3/EC2 directly.
+\end{itemize}
+
+% =====================================================================
+\section{Migration \& Disaster Recovery}\label{sec:dr}
+% =====================================================================
+
+\subsection{Migration services}
+\begin{itemize}
+  \item \key{7 Rs}: Retire, Retain, Rehost (lift and shift), Relocate (e.g.\ VMware Cloud on AWS),
+        Replatform (lift-tinker-shift, e.g.\ move DB to RDS), Repurchase (move to SaaS), Refactor/re-architect.
+  \item \key{Application Discovery Service}: inventory on-prem servers and dependencies (agent / agentless).
+        \key{Migration Hub}: track migrations.
+  \item \key{Application Migration Service (MGN)}: \textbf{rehost} servers (continuous block-level
+        replication, cutover with minimal downtime).
+  \item \key{Database Migration Service (DMS)}: migrate DBs with source still running; \textbf{CDC}
+        (change data capture) for ongoing replication. Heterogeneous (Oracle \ra Aurora PostgreSQL)
+        needs \textbf{Schema Conversion Tool (SCT)} or DMS Schema Conversion first.
+  \item \key{VMware Cloud on AWS}, \key{Elastic Disaster Recovery (DRS)} for server DR replication.
+\end{itemize}
+
+\subsection{DR strategies}
+\textbf{RPO} = how much data you can lose (time since last good copy).
+\textbf{RTO} = how long until you are back online.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}L P{2.5cm}P{1.6cm}@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{Strategy}} & \textcolor{white}{\textbf{What runs in the DR Region}} & \textcolor{white}{\textbf{RPO / RTO}} & \textcolor{white}{\textbf{Cost}}\\
+\midrule
+Backup \& Restore & Only backups (snapshots, AMIs, S3 copies). Rebuild on disaster. & Hours / hours (or more) & \$\\
+\rowcolor{rowgray}Pilot Light & Core data replicated live (DB replica); app servers off or minimal (AMIs ready). & Minutes / tens of minutes & \$\$\\
+Warm Standby & Full stack running at \textbf{reduced scale}; scale up on failover. & Seconds--minutes / minutes & \$\$\$\\
+\rowcolor{rowgray}Multi-site Active/Active & Full capacity in both Regions serving traffic (Route~53, Global Tables, Aurora Global). & Near zero / near zero & \$\$\$\$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{examtip}
+Match the cheapest strategy that meets the stated RPO/RTO. ``RTO of 24 hours, minimize cost'' \ra Backup \&
+Restore. ``Minutes, keep costs low'' \ra Pilot Light. ``Must handle traffic immediately at reduced
+capacity'' \ra Warm Standby. ``Zero downtime'' \ra Multi-site.
+\end{examtip}
+
+% =====================================================================
+\section{Analytics \& Machine Learning (Recognize Only)}\label{sec:analytics}
+% =====================================================================
+\begin{multicols}{2}
+\small
+\begin{itemize}
+  \item \svc{Athena}: serverless SQL on S3, pay per TB scanned \ra use \textbf{Parquet/ORC},
+        compression, partitioning to cut cost. Query VPC Flow Logs, CloudTrail, ALB logs.
+  \item \svc{Glue}: serverless ETL, \textbf{Data Catalog} (metadata for Athena/Redshift Spectrum/EMR),
+        crawlers, job bookmarks, convert CSV \ra Parquet.
+  \item \svc{Lake Formation}: build a data lake on S3 with centralized, fine-grained (column/row) permissions.
+  \item \svc{EMR}: managed Hadoop/Spark/Hive/Presto clusters (big data, use Spot for task nodes).
+  \item \svc{QuickSight}: BI dashboards (serverless).
+  \item \svc{OpenSearch}: search and log analytics (with Firehose ingestion, Dashboards).
+  \item \svc{Rekognition}: image/video analysis (faces, labels, content moderation).
+  \item \svc{Textract}: extract text, forms, tables from scanned documents.
+  \item \svc{Comprehend}: NLP (sentiment, entities, PII); Comprehend Medical for clinical text.
+  \item \svc{Transcribe}: speech \ra text. \svc{Polly}: text \ra speech. \svc{Translate}: languages.
+  \item \svc{Lex}: chatbots (voice/text). \svc{Kendra}: intelligent enterprise document search.
+  \item \svc{Personalize}: real-time recommendations. \svc{Fraud Detector}: online fraud.
+  \item \svc{SageMaker AI}: build, train and deploy custom ML models.
+  \item \svc{Bedrock}: managed foundation models / generative AI via API.
+\end{itemize}
+\end{multicols}
+
+% =====================================================================
+\section{Scenario \texorpdfstring{$\rightarrow$}{->} Service Map (Read the Night Before)}\label{sec:scenarios}
+% =====================================================================
+{\small
+\rowcolors{2}{rowgray}{white}
+\begin{longtable}{@{}P{9.2cm}P{7.6cm}@{}}
+\toprule
+\rowcolor{awsdark}\textcolor{white}{\textbf{If the question says\ldots}} & \textcolor{white}{\textbf{The answer is usually\ldots}}\\
+\midrule
+\endfirsthead
+\rowcolor{awsdark}\textcolor{white}{\textbf{If the question says\ldots}} & \textcolor{white}{\textbf{The answer is usually\ldots}}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{@{}l}{\cellcolor{awsorange!25}\textbf{Compute \& scaling}}\\
+Stateless web app must handle variable load across AZs & ALB + ASG in multiple AZs (target tracking)\\
+Interruptible batch processing, lowest cost & Spot Instances / Spot Fleet\\
+Run code in response to events, no servers & Lambda\\
+Long-running containerized job, no server management & ECS on Fargate (or AWS Batch)\\
+Existing Kubernetes manifests & EKS\\
+\multicolumn{2}{@{}l}{\cellcolor{awsorange!25}\textbf{Storage}}\\
+Shared POSIX file system, Linux, multi-AZ & EFS\\
+Windows SMB share with AD & FSx for Windows File Server\\
+HPC scratch storage on S3 data & FSx for Lustre\\
+Block storage for a single DB instance, high IOPS & EBS io2 (gp3 if moderate)\\
+Temporary high-speed cache data on the instance & Instance store\\
+Unknown access pattern for objects & S3 Intelligent-Tiering\\
+WORM, regulatory retention & S3 Object Lock (Compliance) / Glacier Vault Lock\\
+Upload large files from around the world faster & S3 Transfer Acceleration (+ multipart)\\
+\multicolumn{2}{@{}l}{\cellcolor{awsorange!25}\textbf{Databases}}\\
+Relational DB high availability & RDS Multi-AZ / Aurora\\
+Read-heavy relational workload & Read replicas + ElastiCache\\
+Cross-Region relational DR, RPO seconds & Aurora Global Database\\
+Serverless NoSQL with spiky traffic & DynamoDB on-demand\\
+Multi-Region active-active NoSQL & DynamoDB Global Tables\\
+Session state for web tier & ElastiCache or DynamoDB\\
+Data warehouse / BI & Redshift (+ QuickSight)\\
+Ad-hoc SQL on S3 logs, no infrastructure & Athena (Glue Data Catalog)\\
+\multicolumn{2}{@{}l}{\cellcolor{awsorange!25}\textbf{Integration}}\\
+Decouple producers and consumers, buffer spikes & SQS\\
+Strict ordering and no duplicates & SQS FIFO\\
+One message to many subscribers & SNS (fan-out to SQS)\\
+Real-time stream, multiple consumers, replay & Kinesis Data Streams\\
+Stream to S3/Redshift/OpenSearch with no code & Amazon Data Firehose\\
+React to AWS service events / SaaS events / schedules & EventBridge\\
+Orchestrate multi-step workflow with retries & Step Functions\\
+Legacy app uses AMQP/MQTT/JMS & Amazon MQ\\
+\multicolumn{2}{@{}l}{\cellcolor{awsorange!25}\textbf{Networking}}\\
+Private subnet needs outbound internet & NAT Gateway (one per AZ for HA)\\
+Private access to S3/DynamoDB, free & Gateway VPC endpoint\\
+Private access to other AWS services or from on-prem & Interface VPC endpoint (PrivateLink)\\
+Many VPCs + on-prem, transitive routing & Transit Gateway\\
+Hybrid connection needed quickly & Site-to-Site VPN\\
+Consistent, high-bandwidth private connection & Direct Connect (+ VPN backup)\\
+Static IPs, TCP/UDP, global users, fast failover & Global Accelerator\\
+Cache static/dynamic content globally & CloudFront\\
+DNS failover to another Region & Route~53 failover routing + health checks\\
+\multicolumn{2}{@{}l}{\cellcolor{awsorange!25}\textbf{Security}}\\
+EC2/Lambda needs AWS access & IAM role (never access keys)\\
+Limit what member accounts can do & SCPs\\
+Encrypt with audit of key usage & KMS customer managed key\\
+FIPS 140-2 Level 3, single tenant & CloudHSM\\
+Rotate DB credentials & Secrets Manager\\
+SQL injection / XSS / rate limiting & WAF\\
+DDoS with response team and cost protection & Shield Advanced\\
+Threat detection & GuardDuty\\
+Vulnerability scanning & Inspector\\
+PII in S3 & Macie\\
+Track configuration changes / compliance & AWS Config\\
+Audit API calls & CloudTrail\\
+\multicolumn{2}{@{}l}{\cellcolor{awsorange!25}\textbf{Migration \& transfer}}\\
+Lift and shift servers & Application Migration Service (MGN)\\
+Migrate DB with minimal downtime & DMS (+ SCT if engines differ)\\
+Online file transfer/sync to S3/EFS/FSx & DataSync\\
+Petabytes, limited bandwidth & Snowball Edge\\
+SFTP for partners into S3 & Transfer Family\\
+Keep on-prem NFS/SMB but store in S3 & S3 File Gateway\\
+\end{longtable}
+}
+
+% =====================================================================
+\section{Numbers Worth Memorizing}\label{sec:numbers}
+% =====================================================================
+\begin{multicols}{2}
+\small
+\begin{itemize}
+  \item S3 object max \textbf{5 TB}; single PUT \textbf{5 GB}; multipart recommended $>$\textbf{100 MB}.
+  \item S3 per prefix: \textbf{3,500} writes/s, \textbf{5,500} reads/s.
+  \item S3 IA/One Zone-IA min \textbf{30 days}; Glacier IR/Flexible \textbf{90}; Deep Archive \textbf{180}.
+  \item Glacier Flexible: Expedited \textbf{1--5 min}, Standard \textbf{3--5 h}, Bulk \textbf{5--12 h}.
+        Deep Archive: \textbf{12 h} / \textbf{48 h}.
+  \item S3 RTC: 99.99\% within \textbf{15 min}.
+  \item Subnet reserved IPs: \textbf{5}. VPC CIDR \textbf{/16} to \textbf{/28}.
+  \item Ephemeral ports: \textbf{1024--65535}.
+  \item Spot interruption notice: \textbf{2 minutes}.
+  \item Spread placement group: \textbf{7} instances per AZ. Partition: \textbf{7} partitions per AZ.
+  \item gp3 baseline \textbf{3,000 IOPS} / \textbf{125 MiB/s}. gp2: \textbf{3 IOPS/GB}.
+  \item EBS Multi-Attach: io1/io2, up to \textbf{16} instances, same AZ.
+  \item Lambda: \textbf{15 min}, \textbf{10 GB} memory, \textbf{1,000} concurrent per Region (default).
+  \item API Gateway: \textbf{10,000} rps default, \textbf{29 s} integration timeout.
+  \item SQS: visibility timeout default \textbf{30 s} (max \textbf{12 h}); retention default \textbf{4 days}
+        (max \textbf{14 days}); long poll \textbf{20 s}; delay \textbf{15 min}; message \textbf{256 KB} (classic).
+  \item SQS FIFO: \textbf{300} msg/s, \textbf{3,000} with batching (classic values).
+  \item Kinesis shard: \textbf{1 MB/s} or \textbf{1,000} records/s in, \textbf{2 MB/s} out; retention
+        \textbf{24 h} default, up to \textbf{365 days}.
+  \item DynamoDB item max \textbf{400 KB}; PITR \textbf{35 days}; Streams \textbf{24 h}.
+  \item RDS backup retention \textbf{1--35 days}; up to \textbf{15} read replicas.
+  \item Aurora: \textbf{6} copies across \textbf{3} AZs; \textbf{15} replicas; Global DB lag $<$\textbf{1 s}, RTO $<$\textbf{1 min}.
+  \item KMS direct encrypt limit \textbf{4 KB}; key deletion wait \textbf{7--30 days}.
+  \item CloudTrail event history \textbf{90 days}.
+  \item ALB deregistration delay default \textbf{300 s}; ASG cooldown default \textbf{300 s}.
+  \item NAT Gateway up to \textbf{100 Gbps}; VPN tunnel \textbf{1.25 Gbps}.
+  \item Route~53 multivalue: up to \textbf{8} healthy records.
+  \item CloudFront ACM certificate Region: \textbf{us-east-1}.
+\end{itemize}
+\end{multicols}
+
+% =====================================================================
+\section{Exam-Day Strategy}
+% =====================================================================
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.8em]
+  \item \textbf{Read the last sentence first.} It contains the qualifier (cost, overhead, HA, performance).
+  \item \textbf{Underline constraints}: ``without code changes'', ``within 24 hours'', ``on-premises'',
+        ``existing'', ``must not'', ``minimize downtime''.
+  \item \textbf{Eliminate} answers that are technically impossible (wrong scope: AZ vs Region; wrong
+        protocol: WAF on NLB; Gateway endpoint for on-prem access).
+  \item Between two working answers, choose the \textbf{more managed} one unless cost is the qualifier and the managed one is clearly more expensive.
+  \item Flag long questions, do a first pass at about 1.5 min per question, leave 20 minutes to review flags.
+  \item Do not change answers on review without a concrete reason you can name.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=awsorange!10,colframe=awsorange!85!black,title=Final checklist]
+\small
+Can you explain, without notes: SG vs NACL \textbullet{} Gateway vs Interface endpoint \textbullet{}
+Peering vs Transit Gateway vs PrivateLink \textbullet{} VPN vs Direct Connect \textbullet{}
+Multi-AZ vs Read Replica \textbullet{} Aurora Global vs DynamoDB Global Tables \textbullet{}
+SQS Standard vs FIFO vs SNS vs Kinesis vs EventBridge \textbullet{} every S3 storage class with its retrieval time
+\textbullet{} SSE-S3 vs SSE-KMS vs SSE-C vs CloudHSM \textbullet{} the four DR strategies \textbullet{}
+ALB vs NLB vs GWLB \textbullet{} CloudFront vs Global Accelerator \textbullet{} EFS vs FSx family \textbullet{}
+the EC2 purchase options? If yes, you are ready.
+\end{tcolorbox}
+
+\end{document}
